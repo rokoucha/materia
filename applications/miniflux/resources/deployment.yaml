@@ -21,7 +21,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - image: docker.io/miniflux/miniflux:2.3.5
+        - image: docker.io/miniflux/miniflux:2.3.6
           name: miniflux
           securityContext:
             allowPrivilegeEscalation: false
