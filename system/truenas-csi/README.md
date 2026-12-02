@@ -52,4 +52,4 @@ Git の変更を戻して PVC を作り直す。Mastodon の Elasticsearch は n
 `truenas-nfs-sophie` は no_root_squash だが、export 先はノード3台の IP だけで、
 クラスタ全体の default-deny egress により NAS へ通信できる Pod は `truenas-csi` に限られる。
 root で書けるのはノード（kubelet のマウントと hostNetwork のシステム Pod）からのみ。旧 PV と Synology 側の LUN・共有の削除は
-受け入れ確認後の独立した作業とする。default StorageClass は現時点では `beryllium-nfs`。
+受け入れ確認後の独立した作業とする。default StorageClass は `truenas-nvmeof`。

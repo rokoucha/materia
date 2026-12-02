@@ -34,7 +34,7 @@ storageClasses:
       nfs.rootSquash: "false"
       datasetPath: materia-pv
   - name: truenas-nvmeof
-    isDefault: false
+    isDefault: true
     reclaimPolicy: Retain
     allowVolumeExpansion: true
     parameters:

@@ -4,7 +4,7 @@
 （`system/truenas-csi/README.md`）。`beryllium-nfs-sync` の静的 NFS 共有
 （`172.16.2.17:/volume1/k8s-miniflux-postgresql-sync`、`k8s-mastodon-elasticsearch-sync`）と
 各 CSI ボリュームは、切り戻し用に Released の PV とともに残している。default StorageClass は
-まだ `beryllium-nfs`。
+`truenas-nvmeof` に移した。
 
 動的プロビジョニング・自動拡張・CSI snapshot は利用できない。
 増量は NAS の共有 quota、PV capacity、PVC request を揃えて変更する。
