@@ -1,0 +1,31 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  name: pvc-9f7f500c-848a-47d3-b418-fd6217365b98
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 30Gi
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    name: prometheus-prometheus-db-prometheus-prometheus-0
+    namespace: prometheus
+  csi:
+    driver: csi.truenas.io
+    fsType: ext4
+    volumeAttributes:
+      csi.storage.k8s.io/pv/name: pvc-9f7f500c-848a-47d3-b418-fd6217365b98
+      csi.storage.k8s.io/pvc/name: mig-dst-prometheus-prometheus-prometheus-db-prometheus-pro
+      csi.storage.k8s.io/pvc/namespace: truenas-csi
+      datasetPath: materia-pv
+      protocol: nvmeof
+      storage.kubernetes.io/csiProvisionerIdentity: 1796195072171-8543-csi.truenas.io
+    volumeHandle: ssd/materia-pv/pvc-9f7f500c-848a-47d3-b418-fd6217365b98
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nvmeof
+  volumeMode: Filesystem
