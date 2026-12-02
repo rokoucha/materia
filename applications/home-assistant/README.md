@@ -5,7 +5,7 @@ Home Assistant Containerを単一Podで実行する。`hostNetwork`、USB、Blue
 - URL: https://h.rokoucha.net
 - 通常の認証: Authentik OIDC（公開クライアント＋PKCE、`rokoucha`のみ許可）
 - HA管理者: Authentikの`authentik Admins`グループから割り当て
-- `/config`: `beryllium-iscsi`、10 GiB、SQLiteを含む
+- `/config`: `truenas-nvmeof`、10 GiB、SQLiteを含む
 - PVCとNamespaceはArgo CDの削除・pruneから保護し、PVはStorageClassのRetain設定で保持する。
 
 既存Ingress経由でHTTPS公開する。通常のログインはAuthentikの`rokoucha`に限定する。IoT向け通信はnitrogen（172.16.4.11）のTCP 1883と、Stamp Pico（172.16.4.12）のESPHome API（TCP 6053）を許可する。

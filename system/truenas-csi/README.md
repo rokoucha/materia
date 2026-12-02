@@ -28,16 +28,21 @@ Connect から供給する。
 5. 新ボリュームへの書き込み開始前は旧 PV に切り戻せるよう保持する。書き込み開始後は
    新規書き込みの回収・反映を確認してから切り戻す。旧 PV の削除は独立した作業とする。
 
-## 移行元の棚卸し
+## 移行結果（2026-12-02）
 
-2026-12-02 のクラスタ確認では、全22本が Filesystem、reclaim policy は Retain。
+Synology (beryllium) の PV 22本を移行した。RWO 20本は `truenas-nvmeof`、Sophie の RWX
+2本（`canonical-blobs`、`ml-models`）は `truenas-nfs-sophie`。Mastodon の Elasticsearch は
+ECK が既存 nodeSet の storageClass 変更を拒否するため、nodeSet `nvme` を追加して ECK に
+データを移させた。
 
-| 移行元 StorageClass | 本数 | 移行時に確認する項目 |
-| --- | ---: | --- |
-| `beryllium-iscsi` | 8 | 既存は Btrfs。TrueNAS の ext4 へファイルまたはアプリのバックアップ単位で移す。 |
-| `beryllium-nfs` | 10 | Sophie の `canonical-blobs` と `ml-models` は RWX。 |
-| `beryllium-nfs-group` | 2 | Actions Runner の実行 UID/GID と共有時の書き込み権限。 |
-| `beryllium-nfs-sync` | 2 | Miniflux PostgreSQL と Mastodon Elasticsearch。DB の復元、または同期書き込みの保証を確認する。 |
+手順は 1本ずつ、アプリ停止（Argo は `argocd.argoproj.io/skip-reconcile`、CNPG は
+`cnpg.io/hibernation` と `cnpg.io/reconciliationLoop: disabled`）→ 旧 PV を `truenas-csi`
+namespace の一時 PVC に付け替え → root の Job で `cp -a` → ファイル一覧（モード・所有者・
+サイズ・リンク数・mtime）と全ファイルの sha256 を照合 → 新 PV を元の PVC 名へ束縛、の順。
+Synology の `#recycle` と `@eaDir` はコピーしない。CNPG の PVC は Cluster への
+ownerReference と `cnpg.io/*` アノテーションを残して作り直す（外すと CNPG が PVC を
+見失い Cluster が unrecoverable になる）。
 
-最初の実データ移行には Miniflux MCP の `data` を候補とする。
-既存の default StorageClass は移行前の検証中も `beryllium-nfs` を使う。
+旧 PV は Retain のまま Released で残してあり、切り戻しは旧 PV の claimRef を元の PVC に
+戻し、Git の変更を戻して PVC を作り直す。旧 PV と Synology 側の LUN・共有の削除は
+受け入れ確認後の独立した作業とする。default StorageClass は現時点では `beryllium-nfs`。
