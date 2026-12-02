@@ -1,0 +1,29 @@
+truenas:
+  url: wss://kalium.dns.ggrel.net/api/current
+  defaultPool: ssd
+  nfsServer: 172.16.2.11
+  nvmeofPortal: 172.16.2.11:4420
+  existingSecret: truenas-csi-api
+  existingSecretKey: api-key
+  insecureSkipTLS: false
+
+storageClasses:
+  - name: truenas-nfs
+    isDefault: false
+    reclaimPolicy: Retain
+    allowVolumeExpansion: true
+    mountOptions:
+      - nfsvers=4.1
+      - hard
+    parameters:
+      protocol: nfs
+      nfs.hosts: 172.16.2.21,172.16.2.22,172.16.2.23
+      datasetPath: materia-pv
+  - name: truenas-nvmeof
+    isDefault: false
+    reclaimPolicy: Retain
+    allowVolumeExpansion: true
+    parameters:
+      protocol: nvmeof
+      datasetPath: materia-pv
+      csi.storage.k8s.io/fstype: ext4

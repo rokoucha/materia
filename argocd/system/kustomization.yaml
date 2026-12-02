@@ -34,3 +34,4 @@ resources:
   - ./reflector.yaml
   - ./synology-csi.yaml
   - ./tailscale-operator.yaml
+  - ./truenas-csi.yaml

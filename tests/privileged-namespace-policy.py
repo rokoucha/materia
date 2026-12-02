@@ -10,7 +10,7 @@ parser.add_argument('--live', action='store_true', help='Test installed producti
 LIVE = parser.parse_args().live
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMESPACES = {'apcupsd', 'cloudflare-ddns', 'monitoring', 'synology-csi', 'kube-system'}
+NAMESPACES = {'apcupsd', 'cloudflare-ddns', 'monitoring', 'synology-csi', 'truenas-csi', 'kube-system'}
 
 
 def kubectl(*args, document=None, check=True):

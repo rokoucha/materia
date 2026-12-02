@@ -340,6 +340,47 @@ spec:
               }
             }),
             "paths": dyn(["/", "/dev", "/var/lib/kubelet", "/var/lib/kubelet/plugins/csi.san.synology.com/", "/var/lib/kubelet/plugins_registry"])
+          },
+          "truenas-csi/truenas-csi-node-sa": {
+            "unconfined": dyn(false),
+            "network": dyn(true),
+            "pid": dyn(true),
+            "ipc": dyn(true),
+            "containers": dyn({
+              "csi-node": {
+                "unconfined": dyn(false),
+                "privileged": dyn(true),
+                "capabilities": dyn([]),
+                "mounts": dyn({
+                  "/var/lib/kubelet/plugins/csi.truenas.io/": {"readOnly": dyn(false), "propagation": dyn("None")},
+                  "/var/lib/kubelet": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")},
+                  "/dev": {"readOnly": dyn(false), "propagation": dyn("None")},
+                  "/lib/modules": {"readOnly": dyn(true), "propagation": dyn("None")},
+                  "/etc/iscsi": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")},
+                  "/var/lib/iscsi": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")},
+                  "/var/lib/truenas-csi": {"readOnly": dyn(false), "propagation": dyn("None")},
+                  "/": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")}
+                })
+              },
+              "csi-node-driver-registrar": {
+                "unconfined": dyn(false),
+                "privileged": dyn(false),
+                "capabilities": dyn([]),
+                "mounts": dyn({
+                  "/var/lib/kubelet/plugins/csi.truenas.io/": {"readOnly": dyn(false), "propagation": dyn("None")},
+                  "/var/lib/kubelet/plugins_registry/": {"readOnly": dyn(false), "propagation": dyn("None")}
+                })
+              },
+              "liveness-probe": {
+                "unconfined": dyn(false),
+                "privileged": dyn(false),
+                "capabilities": dyn([]),
+                "mounts": dyn({
+                  "/var/lib/kubelet/plugins/csi.truenas.io/": {"readOnly": dyn(false), "propagation": dyn("None")}
+                })
+              }
+            }),
+            "paths": dyn(["/", "/dev", "/etc/iscsi", "/lib/modules", "/var/lib/iscsi", "/var/lib/kubelet", "/var/lib/kubelet/plugins/csi.truenas.io/", "/var/lib/kubelet/plugins_registry/", "/var/lib/truenas-csi"])
           }
         }
     - name: key
@@ -400,4 +441,4 @@ spec:
       matchExpressions:
         - key: kubernetes.io/metadata.name
           operator: In
-          values: [apcupsd, cloudflare-ddns, monitoring, synology-csi, kube-system]
+          values: [apcupsd, cloudflare-ddns, monitoring, synology-csi, truenas-csi, kube-system]
