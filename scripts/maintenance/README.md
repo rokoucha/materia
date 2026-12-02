@@ -38,11 +38,11 @@ is managed in the Sophie repository.
 
 # Actions runner CSI storage
 
-The runner uses runner-state-group and pnpm-store-group, provisioned through
-beryllium-nfs-group with Synology CSI mountPermissions: "0770". When ordinary
-permission bits already match, the driver skips chmod and preserves kubelet's
-setgid bit. With fsGroup 123 and OnRootMismatch, roots remain 0:123 / 2770
-without repeating the recursive ownership repair.
+The runner uses runner-state-group and pnpm-store-group on truenas-nvmeof
+(NVMe/TCP, ext4). With fsGroup 123 and OnRootMismatch, roots remain 0:123 / 2770
+without repeating the recursive ownership repair. On 2026-12-02 both volumes
+were copied from beryllium-nfs-group and verified (contents, modes, owners);
+the old Synology PVs are retained as a rollback target.
 
 The 2026-11-14 migration verified copied file contents, modes and symbolic links.
 Two concurrent remount checks started in 5 and 10 seconds, with unchanged stable

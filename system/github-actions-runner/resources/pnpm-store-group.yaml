@@ -8,4 +8,5 @@ spec:
   resources:
     requests:
       storage: 20Gi
-  storageClassName: beryllium-nfs-group
+  storageClassName: truenas-nvmeof
+  volumeName: pvc-a2bafbe9-7f04-45eb-a572-9ba0d6236b17
