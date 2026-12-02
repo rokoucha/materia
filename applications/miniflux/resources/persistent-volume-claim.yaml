@@ -18,6 +18,6 @@ spec:
   resources:
     requests:
       storage: 5Gi
-  storageClassName: beryllium-nfs-sync
+  storageClassName: truenas-nvmeof
   volumeMode: Filesystem
-  volumeName: miniflux-postgresql-nfs
+  volumeName: pvc-43ee4d05-4fc4-451c-b469-2303638a6e0e

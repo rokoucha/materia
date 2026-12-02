@@ -3,4 +3,4 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - "./namespace-miniflux.yaml"
-- "./persistentvolume-miniflux-postgresql-nfs.yaml"
+- "./persistentvolume-pvc-43ee4d05-4fc4-451c-b469-2303638a6e0e.yaml"

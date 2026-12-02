@@ -16,5 +16,5 @@ spec:
     initdb:
       database: miniflux
   storage:
-    storageClass: beryllium-nfs-sync
+    storageClass: truenas-nvmeof
     size: 5Gi
