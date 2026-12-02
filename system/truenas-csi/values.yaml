@@ -19,6 +19,20 @@ storageClasses:
       protocol: nfs
       nfs.hosts: 172.16.2.21,172.16.2.22,172.16.2.23
       datasetPath: materia-pv
+  # Sophie's shared RWX volumes: keep client UIDs (no mapall) so kubelet
+  # fsGroup sets the share root; exported only to the cluster nodes.
+  - name: truenas-nfs-sophie
+    isDefault: false
+    reclaimPolicy: Retain
+    allowVolumeExpansion: true
+    mountOptions:
+      - nfsvers=4.1
+      - hard
+    parameters:
+      protocol: nfs
+      nfs.hosts: 172.16.2.21,172.16.2.22,172.16.2.23
+      nfs.rootSquash: "false"
+      datasetPath: materia-pv
   - name: truenas-nvmeof
     isDefault: false
     reclaimPolicy: Retain

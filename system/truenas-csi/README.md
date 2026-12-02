@@ -3,6 +3,8 @@
 `values.yaml` は公式 TrueNAS CSI Helm チャート 1.4.0 用。
 管理 API は `kalium.dns.ggrel.net`、データ用の接続先は `172.16.2.11`。
 `truenas-nvmeof` と `truenas-nfs` は作成済みの `ssd/materia-pv` 配下を使う。
+`truenas-nfs-sophie` は Sophie の RWX 用で、`nfs.rootSquash: "false"` によりクライアントの UID をそのまま通し、
+Pod の `fsGroup`（`OnRootMismatch`）で共有ルートの所有グループを決める。
 API 証明書は管理ホスト名と一致させる。プライベート CA を使う場合は
 `truenas.caBundle` に信頼する CA を設定する。
 API キーは `truenas-csi-api` Secret の `api-key` を参照し、1Password
