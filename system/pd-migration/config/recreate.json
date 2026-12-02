@@ -38,7 +38,7 @@
   {
     "apiVersion": "apps/v1",
     "kind": "StatefulSet",
-    "name": "elasticsearch-es-default",
+    "name": "elasticsearch-es-nvme",
     "namespace": "mastodon"
   },
   {

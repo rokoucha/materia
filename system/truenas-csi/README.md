@@ -43,6 +43,13 @@ Synology の `#recycle` と `@eaDir` はコピーしない。CNPG の PVC は Cl
 ownerReference と `cnpg.io/*` アノテーションを残して作り直す（外すと CNPG が PVC を
 見失い Cluster が unrecoverable になる）。
 
-旧 PV は Retain のまま Released で残してあり、切り戻しは旧 PV の claimRef を元の PVC に
-戻し、Git の変更を戻して PVC を作り直す。旧 PV と Synology 側の LUN・共有の削除は
+旧 PV は Retain のまま Released で残し、Argo の tracking-id を外して管理外にしてある
+（Git から外した静的 PV が prune 待ちの OutOfSync として残らないようにするため）。切り戻しは
+アプリを止め、旧 PV の `spec.claimRef` を uid・resourceVersion なしの元 PVC 名で置き換え、
+Git の変更を戻して PVC を作り直す。Mastodon の Elasticsearch は nodeSet `nvme` に移したため
+旧 nodeSet の PVC は削除済みで、コピーに使った PV `pvc-d292191d-...` も Released で残っている。
+
+`truenas-nfs-sophie` は no_root_squash だが、export 先はノード3台の IP だけで、
+クラスタ全体の default-deny egress により NAS へ通信できる Pod は `truenas-csi` に限られる。
+root で書けるのはノード（kubelet のマウントと hostNetwork のシステム Pod）からのみ。旧 PV と Synology 側の LUN・共有の削除は
 受け入れ確認後の独立した作業とする。default StorageClass は現時点では `beryllium-nfs`。
