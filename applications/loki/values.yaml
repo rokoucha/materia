@@ -56,7 +56,7 @@ singleBinary:
       memory: 512Mi
   persistence:
     enabled: true
-    storageClass: beryllium-iscsi
+    storageClass: truenas-nvmeof
     size: 10Gi
   podSecurityContext:
     seccompProfile:

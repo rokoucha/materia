@@ -32,7 +32,7 @@ tempo:
 
 persistence:
   enabled: true
-  storageClassName: beryllium-iscsi
+  storageClassName: truenas-nvmeof
   size: 40Gi
 
 service:

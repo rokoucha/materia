@@ -8,4 +8,5 @@ spec:
   resources:
     requests:
       storage: 40Gi
-  storageClassName: beryllium-iscsi
+  storageClassName: truenas-nvmeof
+  volumeName: pvc-9abba348-e127-48c7-a8ba-b0b4729f0e2c
