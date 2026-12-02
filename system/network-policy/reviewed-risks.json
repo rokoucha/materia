@@ -114,6 +114,16 @@
     "reason": "Existing infrastructure or device networking privilege; Pod policies do not protect this path.",
     "sha256": "1cff2726b32b2e4dfb93e0923023fcbc0eb79720ea455f35d7951c105d46d4c2"
   },
+  "DaemonSet:truenas-csi:truenas-csi-node:host-network": {
+    "owner": "rokoucha",
+    "reason": "TrueNAS CSI node plugin requires host networking for storage traffic and privileged access for kubelet mounts and NVMe/TCP attachment.",
+    "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+  },
+  "DaemonSet:truenas-csi:truenas-csi-node:network-privileges": {
+    "owner": "rokoucha",
+    "reason": "TrueNAS CSI node plugin requires host networking for storage traffic and privileged access for kubelet mounts and NVMe/TCP attachment.",
+    "sha256": "da89426b4be4b6b881f3d368b87fc53d77f0d00259d5d1aefa81b5a356580e43"
+  },
   "Deployment:kube-system:cilium-operator:host-network": {
     "owner": "rokoucha",
     "reason": "Existing infrastructure or device networking privilege; Pod policies do not protect this path.",

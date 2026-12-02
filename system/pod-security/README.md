@@ -1,8 +1,8 @@
 # Privileged namespace boundaries
 
 PSA `restricted` remains the default policy in managed application namespaces.
-The four explicit `privileged` namespaces (`apcupsd`, `cloudflare-ddns`,
-`monitoring`, `synology-csi`) and PSA-exempt `kube-system` also receive native
+The explicit `privileged` namespaces (`apcupsd`, `cloudflare-ddns`,
+`monitoring`, `synology-csi`, `truenas-csi`) and PSA-exempt `kube-system` also receive native
 ValidatingAdmissionPolicy checks. No admission webhook or additional controller
 is required. The binding selects immutable namespace names, so changing PSA
 labels cannot disable the checks. A second policy prevents granting explicit
