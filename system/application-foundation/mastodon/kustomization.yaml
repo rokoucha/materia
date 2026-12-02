@@ -4,5 +4,4 @@ kind: Kustomization
 resources:
 - "./namespace-mastodon.yaml"
 - "./persistentvolume-pvc-62a99cb9-bb57-44f2-8b25-03cc3051a46b.yaml"
-- "./persistentvolume-pvc-d292191d-06ba-45e3-b71e-b787f248c64b.yaml"
 - "./pd-proxy-trust-rbac.yaml"

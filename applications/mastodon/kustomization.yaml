@@ -22,7 +22,6 @@ resources:
   - ./resources/monitor-redis.yaml
   - ./resources/monitor-streaming.yaml
   - ./resources/network-policy.yaml
-  - ./resources/elasticsearch-persistent-volume-claim.yaml
   - ./resources/persistent-volume-claim.yaml
   - ./resources/postgresql.yaml
   - ./resources/proxy-trust.yaml

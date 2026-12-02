@@ -12,7 +12,7 @@ spec:
       selfSignedCertificate:
         disabled: true
   nodeSets:
-    - name: default
+    - name: nvme
       count: 1
       config:
         node.store.allow_mmap: false
@@ -25,4 +25,4 @@ spec:
             resources:
               requests:
                 storage: 2Gi
-            storageClassName: beryllium-nfs-sync
+            storageClassName: truenas-nvmeof
