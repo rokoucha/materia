@@ -26,5 +26,5 @@ spec:
     limits:
       memory: 1Gi
   storage:
-    storageClass: beryllium-iscsi
+    storageClass: truenas-nvmeof
     size: 10Gi

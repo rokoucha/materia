@@ -16,5 +16,5 @@ spec:
     initdb:
       database: authentik
   storage:
-    storageClass: beryllium-iscsi
+    storageClass: truenas-nvmeof
     size: 5Gi

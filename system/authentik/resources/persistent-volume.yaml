@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: PersistentVolume
-
 metadata:
-  name: pvc-0d79abed-4876-4d85-a2e1-14edb751c5c7
-
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  name: pvc-163dbae4-f38a-4e41-96e7-906f540f8f37
 spec:
   accessModes:
     - ReadWriteOnce
@@ -15,16 +15,16 @@ spec:
     name: postgresql-1
     namespace: authentik
   csi:
-    driver: csi.san.synology.com
-    fsType: btrfs
+    driver: csi.truenas.io
+    fsType: ext4
     volumeAttributes:
-      baseDir: ""
-      dsm: 172.16.2.17
-      formatOptions: --nodiscard
-      mountPermissions: ""
-      protocol: iscsi
-      source: ""
-    volumeHandle: 76ca4738-69b7-4249-8bee-8c64a380df1d
+      csi.storage.k8s.io/pv/name: pvc-163dbae4-f38a-4e41-96e7-906f540f8f37
+      csi.storage.k8s.io/pvc/name: mig-dst-authentik-postgresql-1
+      csi.storage.k8s.io/pvc/namespace: truenas-csi
+      datasetPath: materia-pv
+      protocol: nvmeof
+      storage.kubernetes.io/csiProvisionerIdentity: 1796195072171-8543-csi.truenas.io
+    volumeHandle: ssd/materia-pv/pvc-163dbae4-f38a-4e41-96e7-906f540f8f37
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: beryllium-iscsi
+  storageClassName: truenas-nvmeof
   volumeMode: Filesystem

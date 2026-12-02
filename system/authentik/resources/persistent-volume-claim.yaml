@@ -18,6 +18,6 @@ spec:
   resources:
     requests:
       storage: 5Gi
-  storageClassName: beryllium-iscsi
+  storageClassName: truenas-nvmeof
   volumeMode: Filesystem
-  volumeName: pvc-0d79abed-4876-4d85-a2e1-14edb751c5c7
+  volumeName: pvc-163dbae4-f38a-4e41-96e7-906f540f8f37
