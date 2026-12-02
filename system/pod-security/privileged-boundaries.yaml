@@ -356,8 +356,6 @@ spec:
                   "/var/lib/kubelet": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")},
                   "/dev": {"readOnly": dyn(false), "propagation": dyn("None")},
                   "/lib/modules": {"readOnly": dyn(true), "propagation": dyn("None")},
-                  "/etc/iscsi": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")},
-                  "/var/lib/iscsi": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")},
                   "/var/lib/truenas-csi": {"readOnly": dyn(false), "propagation": dyn("None")},
                   "/": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")}
                 })
@@ -380,7 +378,7 @@ spec:
                 })
               }
             }),
-            "paths": dyn(["/", "/dev", "/etc/iscsi", "/lib/modules", "/var/lib/iscsi", "/var/lib/kubelet", "/var/lib/kubelet/plugins/csi.truenas.io/", "/var/lib/kubelet/plugins_registry/", "/var/lib/truenas-csi"])
+            "paths": dyn(["/", "/dev", "/lib/modules", "/var/lib/kubelet", "/var/lib/kubelet/plugins/csi.truenas.io/", "/var/lib/kubelet/plugins_registry/", "/var/lib/truenas-csi"])
           }
         }
     - name: key
