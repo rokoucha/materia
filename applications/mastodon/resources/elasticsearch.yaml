@@ -25,4 +25,4 @@ spec:
             resources:
               requests:
                 storage: 2Gi
-            storageClassName: beryllium-nfs-sync
+            storageClassName: truenas-nvmeof

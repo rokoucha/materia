@@ -1,0 +1,31 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  name: pvc-d292191d-06ba-45e3-b71e-b787f248c64b
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 2Gi
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    name: elasticsearch-data-elasticsearch-es-default-0
+    namespace: mastodon
+  csi:
+    driver: csi.truenas.io
+    fsType: ext4
+    volumeAttributes:
+      csi.storage.k8s.io/pv/name: pvc-d292191d-06ba-45e3-b71e-b787f248c64b
+      csi.storage.k8s.io/pvc/name: mig-dst-mastodon-elasticsearch-data-elasticsearch-es-defau
+      csi.storage.k8s.io/pvc/namespace: truenas-csi
+      datasetPath: materia-pv
+      protocol: nvmeof
+      storage.kubernetes.io/csiProvisionerIdentity: 1796195072171-8543-csi.truenas.io
+    volumeHandle: ssd/materia-pv/pvc-d292191d-06ba-45e3-b71e-b787f248c64b
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nvmeof
+  volumeMode: Filesystem

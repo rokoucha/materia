@@ -10,6 +10,6 @@ spec:
   resources:
     requests:
       storage: 2Gi
-  storageClassName: beryllium-nfs-sync
+  storageClassName: truenas-nvmeof
   volumeMode: Filesystem
-  volumeName: mastodon-elasticsearch-nfs
+  volumeName: pvc-d292191d-06ba-45e3-b71e-b787f248c64b

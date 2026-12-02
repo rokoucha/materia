@@ -20,5 +20,5 @@ spec:
     initdb:
       database: mastodon
   storage:
-    storageClass: beryllium-iscsi
+    storageClass: truenas-nvmeof
     size: 10Gi
