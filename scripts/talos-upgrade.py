@@ -77,9 +77,9 @@ def ready_nodes():
 def ready_storage(node):
     name = node.split(".")[0]
     driver = kube("get", "csinode", name)
-    if "csi.san.synology.com" not in [d["name"] for d in driver["spec"].get("drivers", [])]:
+    if "csi.truenas.io" not in [d["name"] for d in driver["spec"].get("drivers", [])]:
         return f"{name}: CSI not registered"
-    pods = kube("get", "pods", "-n", "synology-csi", "-l", "app=synology-csi-node",
+    pods = kube("get", "pods", "-n", "truenas-csi", "-l", "app=truenas-csi-node",
                 "--field-selector", f"spec.nodeName={name}")["items"]
     if not pods or not all(pod_ready(p) for p in pods):
         return f"{name}: CSI Pod not ready"

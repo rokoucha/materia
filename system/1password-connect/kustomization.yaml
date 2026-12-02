@@ -20,7 +20,7 @@ patches:
       value:
         - apiGroups: [""]
           resources: [namespaces]
-          resourceNames: ["1password", "1password-applications", "argocd", "authentik", "cert-manager", "cloudflare-ddns", "docker-registry-secrets", "external-dns", "mackerel-operator", "monitoring", "synology-csi", "tailscale", "truenas-csi"]
+          resourceNames: ["1password", "1password-applications", "argocd", "authentik", "cert-manager", "cloudflare-ddns", "docker-registry-secrets", "external-dns", "mackerel-operator", "monitoring", "tailscale", "truenas-csi"]
           verbs: [get]
 - target:
     kind: Deployment
@@ -37,4 +37,4 @@ patches:
             - name: onepassword-connect
               env:
                 - name: WATCH_NAMESPACE
-                  value: 1password,1password-applications,argocd,authentik,cert-manager,cloudflare-ddns,docker-registry-secrets,external-dns,mackerel-operator,monitoring,synology-csi,tailscale,truenas-csi
+                  value: 1password,1password-applications,argocd,authentik,cert-manager,cloudflare-ddns,docker-registry-secrets,external-dns,mackerel-operator,monitoring,tailscale,truenas-csi

@@ -69,7 +69,7 @@
       "datasourceTemplate": "github-tags",
       "managerFilePatterns": ["/kustomization.yaml/"],
       "matchStrings": [
-        "https://raw.githubusercontent.com/(?<depName>argoproj/argo-cd|zebernst/synology-csi-talos)/(?<currentValue>.*?)/"
+        "https://raw.githubusercontent.com/(?<depName>argoproj/argo-cd)/(?<currentValue>.*?)/"
       ]
     },
     {

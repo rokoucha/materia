@@ -27,7 +27,7 @@ for label,d,allowed in cases:
  cmd=['kubectl','apply','--server-side','--dry-run=server','--force-conflicts','--field-manager=onepassword-admission-check','-f','-','-o','name']
  if label in {'Operator unknown Secret','Operator ServiceAccount token'}:cmd=['kubectl','create','--dry-run=server','-f','-','-o','name']
  if label.startswith('Operator '):
-  system_namespaces={'1password','1password-applications','argocd','authentik','cert-manager','cloudflare-ddns','docker-registry-secrets','external-dns','mackerel-operator','monitoring','synology-csi','tailscale','truenas-csi'}
+  system_namespaces={'1password','1password-applications','argocd','authentik','cert-manager','cloudflare-ddns','docker-registry-secrets','external-dns','mackerel-operator','monitoring','tailscale','truenas-csi'}
   operator_namespace='1password' if d['metadata']['namespace'] in system_namespaces else '1password-applications'
   if label.startswith('Operator wrong realm '):
    operator_namespace='1password-applications' if operator_namespace=='1password' else '1password'

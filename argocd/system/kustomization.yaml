@@ -32,6 +32,5 @@ resources:
   - ./prometheus-operator.yaml
   - ./redis-operator.yaml
   - ./reflector.yaml
-  - ./synology-csi.yaml
   - ./tailscale-operator.yaml
   - ./truenas-csi.yaml

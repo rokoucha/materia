@@ -279,68 +279,6 @@ spec:
             }),
             "paths": dyn(["/", "/var/log/pods", "/var/log/audit/kube"])
           },
-          "synology-csi/csi-controller-sa": {
-            "unconfined": dyn(false),
-            "network": dyn(true),
-            "pid": dyn(false),
-            "ipc": dyn(false),
-            "containers": dyn({
-              "csi-provisioner": {
-                "unconfined": dyn(false),
-                "privileged": dyn(true),
-                "capabilities": dyn(["SYS_ADMIN"]),
-                "mounts": dyn({})
-              },
-              "csi-attacher": {
-                "unconfined": dyn(false),
-                "privileged": dyn(true),
-                "capabilities": dyn(["SYS_ADMIN"]),
-                "mounts": dyn({})
-              },
-              "csi-resizer": {
-                "unconfined": dyn(false),
-                "privileged": dyn(true),
-                "capabilities": dyn(["SYS_ADMIN"]),
-                "mounts": dyn({})
-              },
-              "csi-plugin": {
-                "unconfined": dyn(false),
-                "privileged": dyn(true),
-                "capabilities": dyn(["SYS_ADMIN"]),
-                "mounts": dyn({})
-              }
-            }),
-            "paths": dyn([])
-          },
-          "synology-csi/csi-node-sa": {
-            "unconfined": dyn(false),
-            "network": dyn(true),
-            "pid": dyn(true),
-            "ipc": dyn(false),
-            "containers": dyn({
-              "csi-driver-registrar": {
-                "unconfined": dyn(false),
-                "privileged": dyn(true),
-                "capabilities": dyn([]),
-                "mounts": dyn({
-                  "/var/lib/kubelet/plugins/csi.san.synology.com/": {"readOnly": dyn(false), "propagation": dyn("None")},
-                  "/var/lib/kubelet/plugins_registry": {"readOnly": dyn(false), "propagation": dyn("None")}
-                })
-              },
-              "csi-plugin": {
-                "unconfined": dyn(false),
-                "privileged": dyn(true),
-                "capabilities": dyn([]),
-                "mounts": dyn({
-                  "/var/lib/kubelet": {"readOnly": dyn(false), "propagation": dyn("Bidirectional")},
-                  "/var/lib/kubelet/plugins/csi.san.synology.com/": {"readOnly": dyn(false), "propagation": dyn("None")},
-                  "/": {"readOnly": dyn(false), "propagation": dyn("None")},
-                  "/dev": {"readOnly": dyn(false), "propagation": dyn("None")}
-                })
-              }
-            }),
-            "paths": dyn(["/", "/dev", "/var/lib/kubelet", "/var/lib/kubelet/plugins/csi.san.synology.com/", "/var/lib/kubelet/plugins_registry"])
-          },
           "truenas-csi/truenas-csi-node-sa": {
             "unconfined": dyn(false),
             "network": dyn(true),
@@ -439,4 +377,4 @@ spec:
       matchExpressions:
         - key: kubernetes.io/metadata.name
           operator: In
-          values: [apcupsd, cloudflare-ddns, monitoring, synology-csi, truenas-csi, kube-system]
+          values: [apcupsd, cloudflare-ddns, monitoring, truenas-csi, kube-system]
