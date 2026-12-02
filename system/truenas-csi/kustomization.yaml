@@ -16,7 +16,7 @@ helmCharts:
     version: 1.4.0
     valuesFile: values.yaml
 
-# Talos has built-in NVMe/TCP. The upstream iSCSI hook expects /etc/iscsi.
+# The upstream chart mounts /etc/iscsi, which Talos lacks. NVMe/TCP is built in.
 patches:
   - patch: |-
       apiVersion: apps/v1
