@@ -15,3 +15,28 @@ helmCharts:
     repo: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts
     version: 1.4.0
     valuesFile: values.yaml
+
+# Talos has built-in NVMe/TCP. The upstream iSCSI hook expects /etc/iscsi.
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: truenas-csi-node
+        namespace: truenas-csi
+      spec:
+        template:
+          spec:
+            containers:
+              - name: csi-node
+                lifecycle: null
+                volumeMounts:
+                  - mountPath: /etc/iscsi
+                    $patch: delete
+                  - mountPath: /var/lib/iscsi
+                    $patch: delete
+            volumes:
+              - name: iscsi-dir
+                $patch: delete
+              - name: iscsi-lib
+                $patch: delete
