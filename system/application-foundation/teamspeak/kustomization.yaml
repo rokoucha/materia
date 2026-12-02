@@ -3,4 +3,4 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - "./namespace-teamspeak.yaml"
-- "./persistentvolume-pvc-77f97c58-db4d-4205-80a0-dbdc42c2db66.yaml"
+- "./persistentvolume-pvc-cedc8c94-53cc-4777-973a-a38d96106f21.yaml"

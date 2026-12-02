@@ -11,6 +11,6 @@ spec:
   resources:
     requests:
       storage: 2Gi
-  storageClassName: beryllium-nfs
+  storageClassName: truenas-nvmeof
   volumeMode: Filesystem
-  volumeName: pvc-77f97c58-db4d-4205-80a0-dbdc42c2db66
+  volumeName: pvc-cedc8c94-53cc-4777-973a-a38d96106f21

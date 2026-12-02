@@ -6,7 +6,8 @@ metadata:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   accessModes: [ReadWriteOnce]
-  storageClassName: beryllium-iscsi
+  storageClassName: truenas-nvmeof
   resources:
     requests:
       storage: 10Gi
+  volumeName: pvc-ab8a8d62-c0ad-4e87-abc2-0212873499f8
