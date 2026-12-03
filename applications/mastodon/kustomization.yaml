@@ -16,6 +16,7 @@ resources:
   - ./resources/ingress.yaml
   #- ./resources/job-deploy-search.yaml
   - ./resources/job-migration.yaml
+  - ./resources/job-post-migration.yaml
   - ./resources/mastodon-secrets.yaml
   - ./resources/monitor-elasticsearch.yaml
   - ./resources/monitor-postgresql.yaml
