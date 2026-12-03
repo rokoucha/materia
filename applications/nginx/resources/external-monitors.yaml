@@ -7,6 +7,7 @@ metadata:
 spec:
   name: ggrel.net
   service: Ggrel
+  dualstack: ipv4
   url: https://ggrel.net
   maxCheckAttempts: 3
   responseTimeDuration: 3
@@ -50,3 +51,64 @@ spec:
   responseTimeCritical: 10000
   certificationExpirationWarning: 7
   certificationExpirationCritical: 3
+
+---
+apiVersion: mackerel.starry.blue/v1alpha1
+kind: ExternalMonitor
+
+metadata:
+  name: ggrel-net-ipv6
+
+spec:
+  name: ggrel.net IPv6
+  dualstack: ipv6
+  service: Ggrel
+  url: https://ggrel.net
+  maxCheckAttempts: 3
+  responseTimeDuration: 3
+  responseTimeWarning: 5000
+  responseTimeCritical: 10000
+  certificationExpirationWarning: 7
+  certificationExpirationCritical: 3
+
+---
+apiVersion: mackerel.starry.blue/v1alpha1
+kind: ExternalMonitor
+
+metadata:
+  name: ggrel-net-dns-a
+
+spec:
+  name: ggrel.net DNS A
+  service: Ggrel
+  url: https://cloudflare-dns.com/dns-query?name=ggrel.net&type=A
+  headers:
+    - name: Accept
+      value: application/dns-json
+  expectedStatusCode: 200
+  containsString: '"type":1,"TTL":'
+  maxCheckAttempts: 3
+  responseTimeDuration: 3
+  responseTimeWarning: 5000
+  responseTimeCritical: 10000
+
+---
+apiVersion: mackerel.starry.blue/v1alpha1
+kind: ExternalMonitor
+
+metadata:
+  name: ggrel-net-dns-aaaa
+
+spec:
+  name: ggrel.net DNS AAAA
+  service: Ggrel
+  url: https://cloudflare-dns.com/dns-query?name=ggrel.net&type=AAAA
+  headers:
+    - name: Accept
+      value: application/dns-json
+  expectedStatusCode: 200
+  containsString: '"type":28,"TTL":'
+  maxCheckAttempts: 3
+  responseTimeDuration: 3
+  responseTimeWarning: 5000
+  responseTimeCritical: 10000
