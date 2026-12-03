@@ -17,7 +17,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: cosense-cli-mcp
-          image: ghcr.io/rokoucha/cosense-cli-mcp:20261202.110358
+          image: ghcr.io/rokoucha/cosense-cli-mcp:20261203.145741
           envFrom:
             - configMapRef:
                 name: config
