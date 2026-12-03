@@ -272,6 +272,15 @@ spec:
         - ports:
             - port: "9153"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            k8s:app.kubernetes.io/name: blackbox-probe
+            k8s:app.kubernetes.io/component: prober
+      toPorts:
+        - ports:
+            - port: "9115"
+              protocol: TCP
     - toEntities:
         - kube-apiserver
       toPorts:
@@ -618,4 +627,33 @@ spec:
       toPorts:
         - ports:
             - port: "6443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: blackbox-probe-egress
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: blackbox-probe
+      k8s:app.kubernetes.io/component: prober
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: haproxy-controller
+            k8s:app.kubernetes.io/instance: haproxy-ingress
+            k8s:app.kubernetes.io/name: kubernetes-ingress
+      toPorts:
+        - ports:
+            - port: "8443"
               protocol: TCP
