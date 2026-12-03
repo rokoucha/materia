@@ -272,6 +272,15 @@ spec:
         - ports:
             - port: "9153"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            k8s:app.kubernetes.io/name: blackbox-probe
+            k8s:app.kubernetes.io/component: prober
+      toPorts:
+        - ports:
+            - port: "9115"
+              protocol: TCP
     - toEntities:
         - kube-apiserver
       toPorts:
