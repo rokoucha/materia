@@ -27,7 +27,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - image: ghcr.io/mastodon/mastodon-streaming:v4.7.6
+        - image: ghcr.io/mastodon/mastodon-streaming:v4.7.7
           name: mastodon-streaming
           securityContext:
             allowPrivilegeEscalation: false
