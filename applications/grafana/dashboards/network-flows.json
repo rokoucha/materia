@@ -302,11 +302,11 @@
         "w": 4,
         "h": 4
       },
-      "description": "選択期間における、最も成功率の低いプローブの可用性。宛先別の成功率と停止時間は下部のPing Pong詳細を開いて確認できます。",
+      "description": "表示期間の WAN プローブ成功率の最低値。サンプルを収集できなかった時間帯は分母に含まれません。",
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * min(avg_over_time(probe_success{job=\"chlorinate\"}[$__range]))",
+          "expr": "100 * min(avg_over_time(probe_success{job=\"chlorinate\",scope=\"wan\",protocol!=\"http\"}[$__range])) and count((time() - probe_observed_timestamp_seconds{job=\"chlorinate\",scope=\"wan\"} < 90))",
           "instant": true,
           "range": false,
           "legendFormat": "PROBE AVAILABILITY"
@@ -483,8 +483,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(probe_icmp_duration_seconds{job=\"chlorinate\",phase=\"rtt\"} * 1000) and on(instance) (probe_success{job=\"chlorinate\"} == 1)",
-          "legendFormat": "{{instance}}",
+          "expr": "probe_duration_seconds{job=\"chlorinate\",scope=\"wan\",protocol=\"icmp\"} * 1000 and on(uplink,ip_family,protocol,probe_target) (probe_success{job=\"chlorinate\",scope=\"wan\"} == 1) and on(uplink,ip_family,protocol,probe_target) (time() - probe_observed_timestamp_seconds{job=\"chlorinate\",scope=\"wan\"} < 90)",
+          "legendFormat": "{{uplink}} · {{ip_family}} · {{protocol}} · {{probe_target}}",
           "range": true,
           "instant": false,
           "interval": "1m"
@@ -513,68 +513,7 @@
           },
           "min": 0
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "1.1.1.1"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Cloudflare DNS · IPv4"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "8.8.8.8"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Google DNS · IPv4"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "2606:4700:4700::1111"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Cloudflare DNS · IPv6"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "2001:4860:4860::8888"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Google DNS · IPv6"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "2404:9200:225:100::64"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "MAP-E BR"
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "tooltip": {
@@ -1619,7 +1558,7 @@
       },
       "panels": [
         {
-          "title": "PROBE AVAILABILITY",
+          "title": "WAN · 回線・プロトコル別の疎通",
           "type": "state-timeline",
           "description": "Probe Availability。選択期間の実測値。イベント指標はイベント発生前に系列が存在しない場合があります。",
           "datasource": {
@@ -1629,8 +1568,8 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "probe_success{job=\"chlorinate\"}",
-              "legendFormat": "{{instance}}",
+              "expr": "probe_success{job=\"chlorinate\",scope=\"wan\"} and on(uplink,ip_family,protocol,probe_target) (time() - probe_observed_timestamp_seconds{job=\"chlorinate\",scope=\"wan\"} < 90)",
+              "legendFormat": "{{uplink}} · {{ip_family}} · {{protocol}} · {{probe_target}}",
               "range": true,
               "instant": false,
               "interval": "1m"
@@ -1689,10 +1628,87 @@
           "gridPos": {
             "x": 0,
             "y": 60,
-            "w": 16,
+            "w": 12,
             "h": 9
           },
           "id": 3007,
+          "interval": "1m"
+        },
+        {
+          "title": "Pod · CoreDNS / Authentik",
+          "type": "state-timeline",
+          "description": "宅内名と公開名を CoreDNS に問い合わせ、Authentik は内部 VIP 経由で TLS と HTTP を確認します。",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "bdy6m43uy9ybkd"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "probe_success{scope=\"pod\",check!=\"\"}",
+              "legendFormat": "{{check}} · {{protocol}}",
+              "range": true,
+              "instant": false,
+              "interval": "1m"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "spanNulls": false
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Down",
+                      "color": "red"
+                    },
+                    "1": {
+                      "text": "Up",
+                      "color": "green"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "mergeValues": true,
+            "showValue": "auto",
+            "rowHeight": 0.8,
+            "legend": {
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 60,
+            "w": 12,
+            "h": 9
+          },
+          "id": 3008,
           "interval": "1m"
         },
         {
@@ -1752,9 +1768,9 @@
             }
           },
           "gridPos": {
-            "x": 16,
-            "y": 60,
-            "w": 8,
+            "x": 0,
+            "y": 69,
+            "w": 12,
             "h": 9
           },
           "id": 3006,
@@ -3093,6 +3109,12 @@
       "type": "link",
       "url": "/d/home-network-flows?${__url_time_range}&var-direction=${direction:percentencode}&var-top=${top:percentencode}&var-device=all&var-network=${network:percentencode}",
       "targetBlank": false
+    },
+    {
+      "title": "Mackerel 外形監視",
+      "type": "link",
+      "url": "https://mackerel.io/orgs/rokoucha/monitors",
+      "targetBlank": true
     }
   ],
   "graphTooltip": 1

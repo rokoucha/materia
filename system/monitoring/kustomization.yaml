@@ -24,6 +24,7 @@ helmCharts:
     valuesFile: ./values-node-exporter.yaml
 
 resources:
+  - ./resources/blackbox-probe.yaml
   - ./resources/monitor-coredns.yaml
   - ./resources/network-policy.yaml
   - ./resources/mackerel-agent-sa.yaml
@@ -45,6 +46,11 @@ resources:
   - ./resources/otelcol-gateway-ta-rolebinding.yaml
   - ./resources/otelcol-gateway-ta-sa.yaml
   - ./resources/otelcol-gateway.yaml
+
+configMapGenerator:
+  - name: blackbox-probe-config
+    files:
+      - blackbox.yml=config/blackbox.yaml
 
 patches:
   - target:

@@ -7,6 +7,7 @@ metadata:
 spec:
   name: authentik
   service: Ggrel
+  dualstack: ipv4
   url: https://auth.ggrel.net/-/health/ready/
   expectedStatusCode: 200
   maxCheckAttempts: 3
@@ -15,3 +16,65 @@ spec:
   responseTimeCritical: 10000
   certificationExpirationWarning: 7
   certificationExpirationCritical: 3
+
+---
+apiVersion: mackerel.starry.blue/v1alpha1
+kind: ExternalMonitor
+
+metadata:
+  name: authentik-ipv6
+
+spec:
+  name: authentik IPv6
+  dualstack: ipv6
+  service: Ggrel
+  url: https://auth.ggrel.net/-/health/ready/
+  expectedStatusCode: 200
+  maxCheckAttempts: 3
+  responseTimeDuration: 3
+  responseTimeWarning: 5000
+  responseTimeCritical: 10000
+  certificationExpirationWarning: 7
+  certificationExpirationCritical: 3
+
+---
+apiVersion: mackerel.starry.blue/v1alpha1
+kind: ExternalMonitor
+
+metadata:
+  name: authentik-dns-a
+
+spec:
+  name: auth.ggrel.net DNS A
+  service: Ggrel
+  url: https://cloudflare-dns.com/dns-query?name=auth.ggrel.net&type=A
+  headers:
+    - name: Accept
+      value: application/dns-json
+  expectedStatusCode: 200
+  containsString: '"type":1,"TTL":'
+  maxCheckAttempts: 3
+  responseTimeDuration: 3
+  responseTimeWarning: 5000
+  responseTimeCritical: 10000
+
+---
+apiVersion: mackerel.starry.blue/v1alpha1
+kind: ExternalMonitor
+
+metadata:
+  name: authentik-dns-aaaa
+
+spec:
+  name: auth.ggrel.net DNS AAAA
+  service: Ggrel
+  url: https://cloudflare-dns.com/dns-query?name=auth.ggrel.net&type=AAAA
+  headers:
+    - name: Accept
+      value: application/dns-json
+  expectedStatusCode: 200
+  containsString: '"type":28,"TTL":'
+  maxCheckAttempts: 3
+  responseTimeDuration: 3
+  responseTimeWarning: 5000
+  responseTimeCritical: 10000

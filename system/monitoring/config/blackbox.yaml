@@ -1,0 +1,49 @@
+modules:
+  dns_private_a:
+    prober: dns
+    timeout: 5s
+    dns:
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      query_name: auth.ggrel.net
+      query_type: A
+      valid_rcodes:
+        - NOERROR
+      validate_answer_rrs:
+        fail_if_none_matches_regexp:
+          - 'auth\.ggrel\.net\.\s+\d+\s+IN\s+A\s+172\.16\.3\.11$'
+        fail_if_not_matches_regexp:
+          - 'auth\.ggrel\.net\.\s+\d+\s+IN\s+A\s+172\.16\.3\.11$'
+  dns_public_a:
+    prober: dns
+    timeout: 5s
+    dns:
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      query_name: example.com
+      query_type: A
+      valid_rcodes:
+        - NOERROR
+      validate_answer_rrs:
+        fail_if_none_matches_regexp:
+          - 'example\.com\.\s+\d+\s+IN\s+A\s+\d+\.\d+\.\d+\.\d+'
+  http_health_ready:
+    prober: http
+    timeout: 8s
+    http:
+      method: GET
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      follow_redirects: false
+      fail_if_not_ssl: true
+      valid_http_versions:
+        - HTTP/1.1
+        - HTTP/2.0
+      valid_status_codes:
+        - 200
+      headers:
+        Host: auth.ggrel.net
+      tls_config:
+        server_name: auth.ggrel.net
