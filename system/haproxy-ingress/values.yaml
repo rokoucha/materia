@@ -38,6 +38,9 @@ controller:
     response-set-header: |
       Strict-Transport-Security "max-age=31536000"
     quic-alt-svc-max-age: "86400"
+    # Emit access logs for TLS rollout decisions without request contents.
+    syslog-server: "address:stdout, format:raw, facility:local0, level:info"
+    log-format: 'frontend=%ft backend=%b status=%ST fc_protocol=%[ssl_fc_protocol] fc_curve=%[ssl_fc_curve] fc_cipher=%[ssl_fc_cipher] bc_protocol=%[ssl_bc_protocol] bc_curve=%[ssl_bc_curve] timers=%TR/%Tw/%Tc/%Tr/%Ta term=%tsc'
 
   extraVolumeMounts:
     - name: forward-auth-lua
