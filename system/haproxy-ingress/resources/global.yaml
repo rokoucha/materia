@@ -3,6 +3,11 @@ kind: Global
 metadata:
   name: materia
 spec:
+  log_target_list:
+    - address: stdout
+      format: raw
+      facility: local0
+      level: info
   lua_options:
     loads:
       - file: /etc/haproxy/forward-auth.lua
