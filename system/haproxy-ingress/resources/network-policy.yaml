@@ -28,6 +28,12 @@ spec:
         - ports:
             - port: "6443"
               protocol: TCP
+    - toCIDR:
+        - 172.16.2.11/32
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: argocd
