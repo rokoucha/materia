@@ -1,0 +1,46 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agent-egress
+  namespace: tfc-agent
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: tfc-agent
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: TCP
+            - port: "53"
+              protocol: UDP
+          rules:
+            dns:
+              - matchPattern: '*'
+    # HCP Terraform 本体と state、Terraform 本体とプロバイダの取得先
+    - toFQDNs:
+        - matchName: app.terraform.io
+        - matchName: archivist.terraform.io
+        - matchName: registry.terraform.io
+        - matchName: releases.hashicorp.com
+        - matchName: github.com
+        - matchName: objects.githubusercontent.com
+        - matchName: release-assets.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # TrueNAS (kalium) の API
+    - toCIDR:
+        - 172.16.2.11/32
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
