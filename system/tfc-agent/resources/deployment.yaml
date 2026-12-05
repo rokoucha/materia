@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: tfc-agent
+
+spec:
+  # Free プランの同時 agent run は1つなので1台で足りる
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tfc-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tfc-agent
+    spec:
+      automountServiceAccountToken: false
+      # run の途中で止めると state のロックが残るので、実行中の run を待てるだけ待つ
+      terminationGracePeriodSeconds: 3600
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tfc-agent
+          image: hashicorp/tfc-agent:1.34.0
+          env:
+            # バージョンはイメージのタグで固定し、Renovate で上げる
+            - name: TFC_AGENT_AUTO_UPDATE
+              value: disabled
+            - name: TFC_AGENT_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: TFC_AGENT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: tfc-agent-token
+                  key: token
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

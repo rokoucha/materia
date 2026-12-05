@@ -33,4 +33,5 @@ resources:
   - ./redis-operator.yaml
   - ./reflector.yaml
   - ./tailscale-operator.yaml
+  - ./tfc-agent.yaml
   - ./truenas-csi.yaml
