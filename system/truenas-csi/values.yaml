@@ -1,5 +1,5 @@
 truenas:
-  url: wss://kalium.dns.ggrel.net/api/current
+  url: wss://kalium.dns.ggrel.net:8443/api/current
   defaultPool: ssd
   nfsServer: 172.16.2.11
   nvmeofPortal: 172.16.2.11:4420
