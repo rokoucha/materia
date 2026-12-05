@@ -25,3 +25,4 @@ resources:
   - ./resources/sayn-wittgenste-in-certificate.yaml
   - ./resources/forward-auth-validation-rules.yaml
   - ./resources/service-load-balancer.yaml
+  - ./resources/kalium-web.yaml

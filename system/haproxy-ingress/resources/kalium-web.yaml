@@ -1,0 +1,116 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kalium-web
+  annotations:
+    haproxy.org/cr-backend: haproxy-controller/kalium-web
+spec:
+  ipFamilyPolicy: SingleStack
+  ipFamilies:
+    - IPv4
+  ports:
+    - name: https
+      protocol: TCP
+      port: 443
+      targetPort: 9443
+---
+apiVersion: ingress.v3.haproxy.org/v3
+kind: Backend
+metadata:
+  name: kalium-web
+spec:
+  from: haproxytech
+  mode: http
+  default_server:
+    send-proxy-v2: enabled
+    sni: str(c.rokoucha.net)
+    ssl: enabled
+    ssl_cafile: "@system-ca"
+    ssl_min_ver: TLSv1.3
+    verify: required
+    verifyhost: c.rokoucha.net
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: kalium-web-ipv4
+  labels:
+    kubernetes.io/service-name: kalium-web
+    endpointslice.kubernetes.io/managed-by: materia.rokoucha.com
+addressType: IPv4
+ports:
+  - name: https
+    protocol: TCP
+    port: 9443
+endpoints:
+  - addresses:
+      - 172.16.2.11
+    conditions:
+      ready: true
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: kalium-web
+spec:
+  secretName: kalium-web-tls
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+  dnsNames:
+    - c.rokoucha.net
+    - garage.kalium.ggrel.net
+    - nas.kalium.ggrel.net
+  issuerRef:
+    name: letsencrypt-issuer
+    kind: ClusterIssuer
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kalium-web
+  annotations:
+    # Public A and AAAA have different destinations and are managed separately.
+    external-dns.kubernetes.io/controller: kalium-web
+    external-dns.alpha.kubernetes.io/controller: kalium-web
+    haproxy.org/ssl-redirect: "true"
+    haproxy.org/timeout-tunnel: 1h
+spec:
+  ingressClassName: haproxy
+  tls:
+    - hosts:
+        - c.rokoucha.net
+        - garage.kalium.ggrel.net
+        - nas.kalium.ggrel.net
+      secretName: kalium-web-tls
+  rules:
+    - host: c.rokoucha.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kalium-web
+                port:
+                  name: https
+    - host: garage.kalium.ggrel.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kalium-web
+                port:
+                  name: https
+    - host: nas.kalium.ggrel.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kalium-web
+                port:
+                  name: https
