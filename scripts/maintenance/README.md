@@ -5,7 +5,10 @@ TOPF tooling, then checks every live SecureBoot schematic. It pre-pulls each
 node's exact installer into the `system` containerd namespace concurrently.
 `--prefetch-only` stops there. `--execute` saves a private etcd snapshot, upgrades
 one node at a time (waiting for the GitHub runner to be idle before each drain) and stops on any failed command or readiness gate. Nodes
-already at the target version are not rebooted.
+already running the target version and schematic are skipped. For an intentional
+schematic change, pass `--allow-schematic-change`. Use `--drain-timeout` to extend
+the wait when workloads have long termination grace periods. Set it within
+the Talos upgrade wait timeout.
 
 ```sh
 ./scripts/talos-upgrade.py --prefetch-only

@@ -20,7 +20,7 @@ advisory lock to serialize receiver startup.
 
 `sfacctd` identifies upload/download using chlorine's LAN MAC
 `00:e0:b4:6c:80:87`. Replace the direction map if the router NIC changes. It stores
-one-minute aggregates in a dedicated CNPG database on iSCSI. IPtoASN's IPv4/IPv6
+one-minute aggregates in a dedicated CNPG database on TrueNAS NVMe/TCP. IPtoASN's IPv4/IPv6
 maps are downloaded at startup and atomically refreshed daily (the previous map
 survives a failed refresh). ASN values are resolved at ingestion; a separate small enrichment worker refreshes
 IPtoASN organization names daily. Restarting a Pod requires a successful initial ASN download.
