@@ -31,7 +31,7 @@ deschedulerPolicy:
             nodeFit: true
             podProtections:
               extraEnabled:
-                # Moving a PVC means an iSCSI detach and attach, turning a
+                # Moving a PVC means an NVMe/TCP detach and attach, turning a
                 # seconds-long restart into minutes. Leave stateful workloads
                 # where they are; drains still move them when a node is emptied.
                 - "PodsWithPVC"

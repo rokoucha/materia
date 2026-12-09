@@ -128,16 +128,33 @@ def target_version(node, target):
     return None if actual == f"Talos ({target})" else f"{node}: expected {target}, got {actual}"
 
 
-def check_schematic(node, image):
+def live_schematic(node):
+    extensions = records(run(talos(node, "get", "extensions", "-o", "json")))
+    ids = [e["spec"]["metadata"]["version"] for e in extensions
+           if e["spec"].get("metadata", {}).get("name") == "schematic"]
+    if len(ids) != 1 or not re.fullmatch(r"[a-f0-9]{64}", ids[0]):
+        raise ValueError(f"{node}: expected one valid live schematic, got {ids}")
+    return ids[0]
+
+
+def check_schematic(node, image, allow_change=False):
     match = IMAGE.fullmatch(image)
     if not match:
         raise ValueError(f"unexpected image: {image}")
-    extensions = list(records(run(talos(node, "get", "extensions", "-o", "json"))))
-    ids = [e["spec"]["metadata"]["version"] for e in extensions
-           if e["spec"].get("metadata", {}).get("name") == "schematic"]
-    if ids != [match[1]]:
-        raise RuntimeError(f"{node}: schematic differs: {ids}; expected {match[1]}")
-    return match[2]
+    current = live_schematic(node)
+    if current != match[1]:
+        if not allow_change:
+            raise RuntimeError(f"{node}: schematic differs: {current}; expected {match[1]}")
+        log(f"{node}: schematic change {current} -> {match[1]}")
+
+
+def target_image(node, image):
+    schematic, version = IMAGE.fullmatch(image).groups()
+    problem = target_version(node, version)
+    if problem:
+        return problem
+    current = live_schematic(node)
+    return None if current == schematic else f"{node}: expected schematic {schematic}, got {current}"
 
 
 def prefetch(plan):
@@ -152,7 +169,8 @@ def prefetch(plan):
     return results
 
 
-def execute(plan, directory, timeout):
+def execute(plan, directory, timeout, drain_timeout=None):
+    drain_args = ["--drain-timeout", drain_timeout] if drain_timeout else []
     wait_for(ready_nodes, "baseline nodes", timeout)
     wait_for(lambda: ready_workloads(final=True), "baseline workloads", timeout)
     for node, _ in plan:
@@ -161,18 +179,17 @@ def execute(plan, directory, timeout):
     run(talos(first, "health", "--wait-timeout", "5m"), timeout=320, capture=False)
     run(talos(first, "etcd", "snapshot", str(directory / "etcd.snapshot")), timeout=300, capture=False)
     for node, image in plan:
-        target = IMAGE.fullmatch(image)[2]
-        current = kube("get", "node", node.split(".")[0])["status"]["nodeInfo"]["osImage"]
-        if current == f"Talos ({target})":
-            log(f"{node}: already {target}; skipping reboot")
+        if not target_image(node, image):
+            log(f"{node}: already running target version and schematic; skipping reboot")
             continue
         # Recheck quorum/health immediately before each destructive operation.
         run(talos(node, "health", "--wait-timeout", "5m"), timeout=320, capture=False)
         wait_for(runner_idle, "GitHub runner idle", timeout)
         log(f"{node}: upgrade start")
-        run(talos(node, "upgrade", "--image", image, "--progress", "plain"), timeout=1900, capture=False)
+        run(talos(node, "upgrade", "--image", image, "--progress", "plain",
+                  *drain_args), timeout=1900, capture=False)
         wait_for(ready_nodes, "all nodes", timeout)
-        wait_for(lambda: target_version(node, target), f"{node} version", timeout)
+        wait_for(lambda: target_image(node, image), f"{node} version and schematic", timeout)
         run(talos(node, "health", "--wait-timeout", "5m"), timeout=320, capture=False)
         wait_for(lambda: ready_storage(node), f"{node} storage", timeout)
         wait_for(ready_workloads, "workloads", timeout)
@@ -191,6 +208,8 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--prefetch-only", action="store_true")
     mode.add_argument("--execute", action="store_true")
+    parser.add_argument("--allow-schematic-change", action="store_true")
+    parser.add_argument("--drain-timeout", help="override the Talos drain timeout")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--health-timeout", type=int, default=600)
     parser.add_argument("nodes", nargs="*", help="node names, in upgrade order")
@@ -215,12 +234,12 @@ def main():
     if not plan or any(len(row) != 2 for row in plan) or len({row[0] for row in plan}) != len(plan):
         raise ValueError("invalid or duplicate node plan")
     for node, image in plan:
-        check_schematic(node, image)
+        check_schematic(node, image, allow_change=args.allow_schematic_change)
     (directory / "plan.tsv").write_text(raw)
     log(f"plan verified; records: {directory}")
     prefetch(plan)
     if args.execute:
-        execute(plan, directory, args.health_timeout)
+        execute(plan, directory, args.health_timeout, args.drain_timeout)
     else:
         log("prefetch complete; no nodes rebooted")
 
