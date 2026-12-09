@@ -26,8 +26,7 @@ $patch: delete
 ---
 apiVersion: v1alpha1
 kind: SecurityProfileConfig
-# Preserve the previous configuration; Talos 1.14 generation enables this by default.
-workloadIsolation: false
+workloadIsolation: true
 ---
 apiVersion: v1alpha1
 kind: VolumeConfig
