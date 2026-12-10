@@ -35,3 +35,4 @@ resources:
   - ./tailscale-operator.yaml
   - ./tfc-agent.yaml
   - ./truenas-csi.yaml
+  - ./tuppr.yaml
