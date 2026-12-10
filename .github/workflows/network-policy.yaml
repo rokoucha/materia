@@ -36,6 +36,14 @@ jobs:
             echo "KubernetesUpgrade target $target does not match topf.yaml $desired" >&2
             exit 1
           fi
+      - name: Check Talos upgrade target
+        run: |
+          target=$(yq -er '.spec.talos.version' system/tuppr/resources/talos-upgrade.yaml)
+          desired=$(yq -er '.talosVersion' topf.yaml)
+          if [[ "$target" != "$desired" ]]; then
+            echo "TalosUpgrade target $target does not match topf.yaml $desired" >&2
+            exit 1
+          fi
       - name: Render manifests
         run: python3 scripts/render-network-policy.py "$RUNNER_TEMP/network-policy"
       - name: Check policy and exceptions

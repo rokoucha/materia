@@ -16,3 +16,4 @@ resources:
   - ./resources/namespace.yaml
   - ./resources/network-policy.yaml
   - ./resources/kubernetes-upgrade.yaml
+  - ./resources/talos-upgrade.yaml

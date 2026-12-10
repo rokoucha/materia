@@ -50,6 +50,8 @@ spec:
       kind: StorageClass
     - group: tuppr.home-operations.com
       kind: KubernetesUpgrade
+    - group: tuppr.home-operations.com
+      kind: TalosUpgrade
   destinations:
     - namespace: "*"
       server: https://kubernetes.default.svc

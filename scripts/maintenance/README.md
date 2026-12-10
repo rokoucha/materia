@@ -91,3 +91,27 @@ If an upgrade stalls, inspect its status, Jobs and the actual versions
 before retrying. Suspend the resource to prevent further reconciliation.
 An accepted Talos operation may still be running. Use the LAN recovery path
 if Kubernetes is unavailable.
+
+## Talos OS updates with tuppr
+
+The same Application syncs the `TalosUpgrade` resource. Renovate updates its
+target together with `topf.yaml`. Merging the PR starts the rollout. Check the
+live schematic and Secure Boot installer for each selected node and keep a
+fresh etcd snapshot outside the cluster before merging.
+
+Before the first real update, reconcile any stale installer image stored in
+the machine config with the running schematic. Read the running schematic
+from Talos extension status and compare it with `topf schematic-ids`. Change
+only the stored image to
+`factory.talos.dev/metal-installer-secureboot/<schematic>:<running-version>`.
+Preview the patch with `talosctl patch machineconfig --mode=no-reboot --dry-run`
+before applying it. For the current configs, hydrogen uses
+`UnattendedInstallConfig.installer.image`; lithium and phosphorus use
+`machine.install.image`. tuppr refuses to update if a stored installer
+schematic differs from the running one.
+
+The first rollout targets phosphorus. After it passes the node, etcd, CSI,
+CNPG and workload checks described above, remove the node selector in a
+separate PR to roll out to the other nodes. Keep one node per batch with the
+etcd check and volume-detach wait enabled. Watch `kubectl get talosupgrade -w`.
+Use the LAN procedure above if Kubernetes is unavailable.
