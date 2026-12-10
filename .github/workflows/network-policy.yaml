@@ -28,6 +28,14 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'network_policy_*.py'
       - name: Test PD migration and restart handling
         run: python3 -m unittest discover -s tests -p pd_migration.py
+      - name: Check Kubernetes upgrade target
+        run: |
+          target=$(yq -er '.spec.kubernetes.version' system/tuppr/resources/kubernetes-upgrade.yaml)
+          desired=$(yq -er '.kubernetesVersion' topf.yaml)
+          if [[ "$target" != "$desired" ]]; then
+            echo "KubernetesUpgrade target $target does not match topf.yaml $desired" >&2
+            exit 1
+          fi
       - name: Render manifests
         run: python3 scripts/render-network-policy.py "$RUNNER_TEMP/network-policy"
       - name: Check policy and exceptions
