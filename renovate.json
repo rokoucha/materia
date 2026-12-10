@@ -52,9 +52,13 @@
       "customType": "regex",
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "siderolabs/talos",
-      "managerFilePatterns": ["/topf\\.yaml$/"],
+      "managerFilePatterns": [
+        "/^topf\\.yaml$/",
+        "/^system\\/tuppr\\/resources\\/talos-upgrade\\.yaml$/"
+      ],
       "matchStrings": [
-        "(?:^|\\r\\n|\\r|\\n)talosVersion:\\s(?<currentValue>v?[^\\s]+)(?:\\r\\n|\\r|\\n|$)"
+        "(?:^|\\r\\n|\\r|\\n)talosVersion: (?<currentValue>v?[^\\s]+)",
+        "(?:^|\\r\\n|\\r|\\n)  talos:\\r?\\n    version: (?<currentValue>v?[^\\s]+)"
       ]
     },
     {
@@ -105,7 +109,8 @@
     {
       "groupName": "Talos",
       "matchDatasources": ["github-releases"],
-      "matchPackageNames": ["siderolabs/talos"]
+      "matchPackageNames": ["siderolabs/talos"],
+      "automerge": false
     },
     {
       "groupName": "OpenTelemetry Collector Materia Distribution",
