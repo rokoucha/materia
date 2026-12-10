@@ -76,7 +76,7 @@ spec:
         fieldRef:
           apiVersion: v1
           fieldPath: status.podIP
-  image: ghcr.io/rokoucha/otelcol/materia-clusteragent:20261204.221227
+  image: ghcr.io/rokoucha/otelcol/materia-clusteragent:20261210.030544
   mode: deployment
   replicas: 1
   serviceAccount: otelcol-clusteragent-sa
