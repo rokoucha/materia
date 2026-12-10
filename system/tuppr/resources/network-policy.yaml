@@ -41,3 +41,37 @@ spec:
         - ports:
             - port: "50000"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tuppr-image-factory
+  namespace: system-upgrade
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: tuppr
+      k8s:app.kubernetes.io/instance: tuppr
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: TCP
+            - port: "53"
+              protocol: UDP
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: factory.talos.dev
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
