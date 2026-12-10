@@ -5,9 +5,6 @@ metadata:
 spec:
   talos:
     version: v1.14.8
-  nodeSelector:
-    matchLabels:
-      kubernetes.io/hostname: phosphorus
   parallelism: 1
   policy:
     debug: false
