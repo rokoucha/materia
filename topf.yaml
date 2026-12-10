@@ -1,6 +1,6 @@
 clusterName: materia-cluster
 talosVersion: v1.14.7
-kubernetesVersion: v1.37.3
+kubernetesVersion: v1.37.4
 clusterEndpoint: https://materia-cluster.ggrel.net:6443
 platform: metal
 secureboot: true
