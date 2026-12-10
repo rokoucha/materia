@@ -5,3 +5,4 @@ metadata:
 spec:
   kubernetes:
     version: v1.37.4
+    endpoint: https://kubernetes.default.svc.materia-cluster.ggrel.net:443
