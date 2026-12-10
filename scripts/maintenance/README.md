@@ -65,3 +65,29 @@ CSI reclamation and verify both PV and NAS share removal. A Retain PV alone does
 not reclaim its backing data. Process one volume at a time and stop on failure;
 changing a still-present, non-deleting PV back to Retain can stop later retries,
 but cannot undo a DeleteVolume request already in progress.
+
+## Kubernetes updates with tuppr
+
+Argo CD manages tuppr in the `system-upgrade` namespace. The foundation can
+sync without an upgrade resource. Apply only the API-access document on each
+control plane once. Preview the patch with `--dry-run` before applying it
+without that flag.
+
+```sh
+talosctl -e <node-ip> -n <node-ip> patch machineconfig \
+  --patch @talpatches/all/95-tuppr.yaml --mode=no-reboot --dry-run
+```
+
+Before merging the first Kubernetes upgrade, confirm that tuppr is Ready,
+the Talos ServiceAccount has produced `tuppr-talosconfig`, and a
+server-side dry run of the upgrade resource passes its admission webhook.
+Verify Talos API access from the upgrade namespace and keep a fresh etcd
+snapshot outside the cluster. Merge the version PR during maintenance.
+Argo CD syncs it automatically. Watch `kubectl get kubernetesupgrade -w`
+and confirm all control planes and nodes report the target version, etcd
+is healthy, and CoreDNS, Cilium, CSI and the main workloads are ready.
+
+If an upgrade stalls, inspect its status, Jobs and the actual versions
+before retrying. Suspend the resource to prevent further reconciliation.
+An accepted Talos operation may still be running. Use the LAN recovery path
+if Kubernetes is unavailable.
