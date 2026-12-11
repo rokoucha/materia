@@ -23,7 +23,7 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           containers:
-            - image: ghcr.io/mastodon/mastodon:v5.0.0
+            - image: ghcr.io/mastodon/mastodon:v5.0.1
               name: mastodon-previewcards-remove
               securityContext:
                 allowPrivilegeEscalation: false
