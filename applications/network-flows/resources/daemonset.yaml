@@ -81,7 +81,7 @@ spec:
       containers:
         - name: sfacctd
           # Includes upstream 5ecb141: avoid quadratic IPv6 ASN map loading.
-          image: pmacct/sfacctd:bleeding-edge@sha256:7c666c5fdf04a094f8953e1aebd3d6ebd57c006b360cd8314009990c3a7d2680
+          image: pmacct/sfacctd:bleeding-edge@sha256:03f75807a553617f941b5be84aa89ab44f7b2c522890984cab83acf462b27456
           command: [/bin/sh, -ec]
           args:
             - |
