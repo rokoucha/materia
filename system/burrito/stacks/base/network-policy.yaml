@@ -51,7 +51,6 @@ spec:
         - matchName: get.opentofu.org
         - matchName: registry.opentofu.org
         - matchName: github.com
-        - matchName: api.github.com
         - matchName: release-assets.githubusercontent.com
       toPorts:
         - ports:
