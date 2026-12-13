@@ -6,6 +6,8 @@ namespace: burrito-cloudflare
 resources:
   - ../base
   - ./network-policy.yaml
+  - ./onepassword-items.yaml
+  - ./stack.yaml
 
 patches:
   - target:
