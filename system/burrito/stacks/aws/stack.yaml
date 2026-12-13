@@ -1,0 +1,31 @@
+apiVersion: config.terraform.padok.cloud/v1alpha1
+kind: TerraformRepository
+
+metadata:
+  name: alicization
+
+spec:
+  repository:
+    url: https://github.com/rokoucha/alicization
+  # 版は alicization の .opentofu-version に従う
+  opentofu:
+    enabled: true
+---
+apiVersion: config.terraform.padok.cloud/v1alpha1
+kind: TerraformLayer
+
+metadata:
+  name: aws
+  annotations:
+    config.terraform.padok.cloud/additionnal-trigger-paths: ../.opentofu-version
+
+spec:
+  repository:
+    name: alicization
+    namespace: burrito-aws
+  branch: main
+  path: aws
+  overrideRunnerSpec:
+    envFrom:
+      - secretRef:
+          name: burrito-aws

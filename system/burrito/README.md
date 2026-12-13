@@ -1,12 +1,14 @@
 # Burrito
 
-各リポジトリの OpenTofu を materia から実行する。`cloudflare` と `mackerel`（alicization）、`potash` の
+各リポジトリの OpenTofu を materia から実行する。`aws`、`cloudflare`、`mackerel`（alicization）、`potash` の
 plan だけを行い、apply は手元で行う。
 
-- 自動 apply は使わない（上流が experimental としている）。画面の Sync は plan の再実行
+- 自動 apply は使わない（上流が experimental としている）
+- `aws` の role は AWS の管理者。この repository か alicization の main に書ける者は AWS の管理者になれるので、main の保護を外さない
+- PR の plan は、マージ前のコードを管理者の権限で動かしてしまうので `values.yaml` の `types` で止めている
 - webhook は使わず、外にも公開しない。push は5分ごとの確認で拾う
 - AWS は ServiceAccount の token で認証する。role は alicization の `aws/burrito.tf`
-- 差分と失敗は Mackerel が知らせる。手元で apply したら、画面の Sync で plan し直すと収まる
+- 差分と失敗は Mackerel が知らせる。手元で apply したら、下の手順で plan し直すと収まる
 - plan とログは S3 の `rokoucha-burrito` に置く
 
 ## 画面
@@ -16,7 +18,11 @@ kubectl -n burrito-system get secret burrito-admin-credentials -o jsonpath='{.da
 kubectl -n burrito-system port-forward svc/burrito-server 8080:80
 ```
 
-<http://localhost:8080> に `admin` で入る。
+<http://localhost:8080> に `admin` で入る。見るだけで、Sync は権限を渡していないので失敗する。plan をやり直すには次を使う。
+
+```sh
+kubectl -n burrito-<スタック> annotate terraformlayer <スタック> api.terraform.padok.cloud/sync-now=true --overwrite
+```
 
 ## 1Password
 
@@ -25,6 +31,7 @@ kubectl -n burrito-system port-forward svc/burrito-server 8080:80
 | 項目 | フィールド |
 | --- | --- |
 | `burrito-datastore` | `AWS_ROLE_ARN` |
+| `burrito-aws` | `AWS_ROLE_ARN` |
 | `burrito-cloudflare` | `AWS_ROLE_ARN`、`CLOUDFLARE_API_TOKEN`（読み取り専用） |
 | `burrito-mackerel` | `AWS_ROLE_ARN`、`MACKEREL_API_KEY`（読み取り専用）、`TF_VAR_WATCHDOGS_WEBHOOK_URL` |
 | `burrito-potash` | `AWS_ROLE_ARN`、`TRUENAS_API_KEY` |
@@ -33,7 +40,8 @@ kubectl -n burrito-system port-forward svc/burrito-server 8080:80
 ## スタックを足す
 
 1. alicization の `aws/burrito.tf` に role を足す
-2. `stacks/` と `kustomization.yaml`、`values.yaml` の `tenants`、`resources/network-policy.yaml` の datastore の許可元に足す
+2. `stacks/` と `kustomization.yaml`、`values.yaml` の `tenants`、`resources/network-policy.yaml` の datastore の許可元に足す。
+   provider の接続先は `stacks/<名前>/network-policy.yaml` で許可する。既存のスタックで新しいサービスを使うときも同じ
 3. 1Password の項目を使うなら、先に Namespace、Operator 用の Role、`system/1password-connect` の
    `*-references.yaml` だけを同期する。`system/1password-connect/kustomization.yaml` の `WATCH_NAMESPACE` と
    `resourceNames` に足すのはその後。Role のない Namespace を監視させると Operator が起動できず、
