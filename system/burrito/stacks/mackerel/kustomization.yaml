@@ -6,6 +6,8 @@ namespace: burrito-mackerel
 resources:
   - ../base
   - ./network-policy.yaml
+  - ./onepassword-items.yaml
+  - ./stack.yaml
 
 patches:
   - target:
