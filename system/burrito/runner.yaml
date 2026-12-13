@@ -32,6 +32,9 @@ spec:
         value: ap-northeast-1
       - name: AWS_WEB_IDENTITY_TOKEN_FILE
         value: /var/run/secrets/aws/token
+      # OpenTofu を release から直接取得する。既定の GitHub API は、認証なしでは1時間60回までしか使えない
+      - name: TOFUENV_REMOTE
+        value: https://github.com
     volumes:
       - name: aws-token
         projected:
