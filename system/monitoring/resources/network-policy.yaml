@@ -429,6 +429,14 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: burrito-system
+            k8s:app.kubernetes.io/name: burrito-controllers
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: cnpg-system
             k8s:app.kubernetes.io/name: cloudnative-pg
       toPorts:

@@ -1,0 +1,21 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+
+metadata:
+  name: runner-provider-egress
+
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:burrito/component: runner
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  egress:
+    # kalium
+    - toCIDR:
+        - 172.16.2.11/32
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
