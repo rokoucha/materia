@@ -33,6 +33,8 @@ for node in hydrogen lithium phosphorus; do
   "${YQ_BIN}" -e 'select(.kind == "KubeNodeConfig") | (.taints | length) == 0' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeProxyConfig") | .enabled == false' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeAPIServerConfig") | .extraArgs."audit-log-path" == "/var/log/audit/kube/audit.log" and .extraArgs."audit-log-maxbackup" == "3"' "${config}" >/dev/null
+  # Tokens from either issuer must stay valid, or running workloads lose API access.
+  "${YQ_BIN}" -e 'select(.kind == "KubeServiceAccountConfig") | ([.issuer.issuerURL] + .accepted.issuers | sort | join(" ")) == "https://materia-cluster.ggrel.net:6443 https://rokoucha-materia-oidc.s3.ap-northeast-1.amazonaws.com" and (.accepted.audiences | sort | join(" ")) == ([.issuer.issuerURL] + .accepted.issuers | sort | join(" "))' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeAuditPolicyConfig") | (.configuration.omitStages | length) == 1 and .configuration.omitStages[0] == "RequestReceived" and .configuration.rules[-1].level == "Metadata" and (.configuration.rules | all_c(.level == "None" or .level == "Metadata"))' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "VLANConfig" and .vlanID == 30) | (.addresses | length) == 1 and (.addresses[0].address | test("^172\\.16\\.3\\."))' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.version == "v1alpha1") | .machine.kernel.modules[0].name == "btrfs" and (.machine.systemDiskEncryption.state.keys[0] | has("tpm"))' "${config}" >/dev/null

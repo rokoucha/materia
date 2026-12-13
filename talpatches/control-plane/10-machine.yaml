@@ -24,6 +24,17 @@ extraArgs:
   service-node-port-range: "80-32767"
 ---
 apiVersion: v1alpha1
+kind: KubeServiceAccountConfig
+# AWS cannot reach the LAN API server, so it verifies tokens against the public
+# keys in this S3 bucket (alicization aws/). Accept that issuer before using it.
+accepted:
+  issuers:
+    - https://rokoucha-materia-oidc.s3.ap-northeast-1.amazonaws.com
+  audiences:
+    - https://materia-cluster.ggrel.net:6443
+    - https://rokoucha-materia-oidc.s3.ap-northeast-1.amazonaws.com
+---
+apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
 extraArgs:
   allocate-node-cidrs: "false"
