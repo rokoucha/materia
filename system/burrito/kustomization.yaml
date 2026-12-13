@@ -1,6 +1,54 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# 複数の Namespace にまたがるので namespace: は使わない
 resources:
   - ./resources/namespaces.yaml
+  - ./resources/network-policy.yaml
+  - ./resources/onepassword-items.yaml
   - ./resources/onepassword.yaml
+  - ./resources/potash.yaml
+  - ./resources/server-rbac.yaml
+
+helmCharts:
+  - name: burrito
+    releaseName: burrito
+    namespace: burrito-system
+    version: 0.16.0
+    repo: oci://ghcr.io/padok-team/charts
+    valuesFile: ./values.yaml
+
+patches:
+  # chart の既定では server がクラスタ全体の Secret を読み書きでき、run も作れる。
+  # webhook を使わないので、表示と plan の再実行に要るものだけにする。
+  - target:
+      kind: ClusterRole
+      name: burrito-server
+    patch: |-
+      - op: replace
+        path: /rules
+        value:
+          - apiGroups: [config.terraform.padok.cloud]
+            resources: [terraformlayers, terraformrepositories, terraformpullrequests, terraformruns]
+            verbs: [get, list, watch]
+          - apiGroups: [config.terraform.padok.cloud]
+            resources: [terraformlayers]
+            verbs: [patch]
+  - target:
+      kind: Role
+      name: secret-access
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata:
+        name: secret-access
+  - target:
+      kind: RoleBinding
+      name: burrito-server-secret-access
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: burrito-server-secret-access
