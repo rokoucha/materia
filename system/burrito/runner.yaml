@@ -10,7 +10,7 @@ spec:
   runHistoryPolicy:
     runs: 1
   remediationStrategy:
-    autoApply: false
+    autoApply: true
   overrideRunnerSpec:
     podSecurityContext:
       runAsNonRoot: true

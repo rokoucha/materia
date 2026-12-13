@@ -1,14 +1,15 @@
 # Burrito
 
 各リポジトリの OpenTofu を materia から実行する。`aws`、`cloudflare`、`mackerel`（alicization）、`potash` の
-plan だけを行い、apply は手元で行う。
+main を plan し、そのまま apply する。途中に承認はない。
 
-- 自動 apply は使わない（上流が experimental としている）
+- push のほか、24時間ごとの見回りと下の手順でも plan の後に apply する。管理しているものは、画面や手元で変えても main の内容に戻る
 - `aws` の role は AWS の管理者。この repository か alicization の main に書ける者は AWS の管理者になれるので、main の保護を外さない
 - PR の plan は、マージ前のコードを管理者の権限で動かしてしまうので `values.yaml` の `types` で止めている
 - webhook は使わず、外にも公開しない。push は5分ごとの確認で拾う
 - AWS は ServiceAccount の token で認証する。role は alicization の `aws/burrito.tf`
-- 差分と失敗は Mackerel が知らせる。手元で apply したら、下の手順で plan し直すと収まる
+- 失敗と、直らない差分は Mackerel が知らせる。apply は同じ plan で計4回まで試し、その後は次の push、見回り、下の手順まで止まる
+- 止めるには `runner.yaml` の `autoApply` を `false` にして main に入れる
 - plan とログは S3 の `rokoucha-burrito` に置く
 
 ## 画面
@@ -32,8 +33,8 @@ kubectl -n burrito-<スタック> annotate terraformlayer <スタック> api.ter
 | --- | --- |
 | `burrito-datastore` | `AWS_ROLE_ARN` |
 | `burrito-aws` | `AWS_ROLE_ARN` |
-| `burrito-cloudflare` | `AWS_ROLE_ARN`、`CLOUDFLARE_API_TOKEN`（読み取り専用） |
-| `burrito-mackerel` | `AWS_ROLE_ARN`、`MACKEREL_API_KEY`（読み取り専用）、`TF_VAR_WATCHDOGS_WEBHOOK_URL` |
+| `burrito-cloudflare` | `AWS_ROLE_ARN`、`CLOUDFLARE_API_TOKEN` |
+| `burrito-mackerel` | `AWS_ROLE_ARN`、`MACKEREL_API_KEY`、`TF_VAR_WATCHDOGS_WEBHOOK_URL` |
 | `burrito-potash` | `AWS_ROLE_ARN`、`TRUENAS_API_KEY` |
 | `burrito-potash-repository` | `provider`（`standard`）、`url`（`stacks/potash/stack.yaml` と同じ）、`sshPrivateKey`（potash の読み取り専用 deploy key） |
 

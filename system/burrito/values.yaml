@@ -4,7 +4,7 @@ config:
       # PR の plan は、マージ前のコードを各スタックの権限で動かしてしまうので使わない
       types: [layer, repository, run]
       timers:
-        # push は repositorySync（5分）ごとの確認で拾う。これは差分の見回り
+        # push は repositorySync（5分）ごとの確認で拾う。これは差分の見回りで、plan の後に apply もする
         driftDetection: 24h
       maxConcurrentRunnerPods: 1
       # Git は読み取り専用の deploy key で読むので、GitHub へは書き込まない
