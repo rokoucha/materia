@@ -22,7 +22,7 @@ spec:
             matchExpressions:
               - key: kubernetes.io/metadata.name
                 operator: In
-                values: [burrito-cloudflare, burrito-mackerel, burrito-potash]
+                values: [burrito-aws, burrito-cloudflare, burrito-mackerel, burrito-potash]
           podSelector:
             matchLabels:
               burrito/component: runner
