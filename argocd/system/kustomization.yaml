@@ -10,6 +10,7 @@ resources:
   - ./1password-applications.yaml
   - ./argocd.yaml
   - ./authentik.yaml
+  - ./burrito.yaml
   - ./cert-manager.yaml
   - ./cilium.yaml
   - ./cloudflare-ddns.yaml
