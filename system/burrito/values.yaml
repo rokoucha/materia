@@ -9,6 +9,7 @@ config:
       commitStatus:
         enabled: false
     datastore:
+      hostname: burrito-datastore.burrito-system.svc.materia-cluster.ggrel.net
       storage:
         s3:
           bucket: rokoucha-burrito
