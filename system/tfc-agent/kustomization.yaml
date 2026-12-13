@@ -5,6 +5,4 @@ namespace: tfc-agent
 
 resources:
   - ./resources/namespace.yaml
-  - ./resources/network-policy.yaml
   - ./resources/onepassword.yaml
-  - ./resources/deployment.yaml
