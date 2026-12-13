@@ -1,0 +1,29 @@
+apiVersion: config.terraform.padok.cloud/v1alpha1
+kind: TerraformRepository
+
+metadata:
+  name: potash
+
+spec:
+  repository:
+    url: git@github.com:rokoucha/potash.git
+  # 版は potash の .opentofu-version に従う
+  opentofu:
+    enabled: true
+---
+apiVersion: config.terraform.padok.cloud/v1alpha1
+kind: TerraformLayer
+
+metadata:
+  name: potash
+
+spec:
+  repository:
+    name: potash
+    namespace: burrito-potash
+  branch: main
+  path: .
+  overrideRunnerSpec:
+    envFrom:
+      - secretRef:
+          name: burrito-potash

@@ -1,30 +1,14 @@
-apiVersion: config.terraform.padok.cloud/v1alpha1
-kind: TerraformRepository
-
-metadata:
-  name: potash
-  namespace: burrito-potash
-
-spec:
-  repository:
-    url: git@github.com:rokoucha/potash.git
-  # 版は potash の .opentofu-version に従う
-  opentofu:
-    enabled: true
----
+# 全 TerraformLayer に共通の設定。env などの list は統合されず、stack.yaml に書いた値を置き換える
 apiVersion: config.terraform.padok.cloud/v1alpha1
 kind: TerraformLayer
 
 metadata:
-  name: potash
-  namespace: burrito-potash
+  name: runner
 
 spec:
-  repository:
-    name: potash
-    namespace: burrito-potash
-  branch: main
-  path: .
+  # 失敗の監視は残っている Pod を数えるので、最後の run だけを残す
+  runHistoryPolicy:
+    runs: 1
   remediationStrategy:
     autoApply: false
   overrideRunnerSpec:
@@ -48,9 +32,6 @@ spec:
         value: ap-northeast-1
       - name: AWS_WEB_IDENTITY_TOKEN_FILE
         value: /var/run/secrets/aws/token
-    envFrom:
-      - secretRef:
-          name: burrito-potash
     volumes:
       - name: aws-token
         projected:

@@ -3,12 +3,15 @@ kind: Kustomization
 
 # 複数の Namespace にまたがるので namespace: は使わない
 resources:
+  - ./resources/monitor.yaml
   - ./resources/namespaces.yaml
   - ./resources/network-policy.yaml
   - ./resources/onepassword-items.yaml
   - ./resources/onepassword.yaml
-  - ./resources/potash.yaml
   - ./resources/server-rbac.yaml
+  - ./stacks/cloudflare
+  - ./stacks/mackerel
+  - ./stacks/potash
 
 helmCharts:
   - name: burrito
@@ -19,6 +22,9 @@ helmCharts:
     valuesFile: ./values.yaml
 
 patches:
+  - path: ./runner.yaml
+    target:
+      kind: TerraformLayer
   # chart の既定では server がクラスタ全体の Secret を読み書きでき、run も作れる。
   # webhook を使わないので、表示と plan の再実行に要るものだけにする。
   - target:
