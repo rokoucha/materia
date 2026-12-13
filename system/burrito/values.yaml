@@ -1,0 +1,55 @@
+config:
+  burrito:
+    controller:
+      timers:
+        # push は repositorySync（5分）ごとの確認で拾う。これは差分の見回り
+        driftDetection: 24h
+      maxConcurrentRunnerPods: 1
+      # Git は読み取り専用の deploy key で読むので、GitHub へは書き込まない
+      commitStatus:
+        enabled: false
+    datastore:
+      storage:
+        s3:
+          bucket: rokoucha-burrito
+
+global:
+  deployment:
+    podSecurityContext:
+      seccompProfile:
+        type: RuntimeDefault
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 512Mi
+
+datastore:
+  deployment:
+    env:
+      - name: AWS_REGION
+        value: ap-northeast-1
+      - name: AWS_WEB_IDENTITY_TOKEN_FILE
+        value: /var/run/secrets/aws/token
+    # AWS_ROLE_ARN
+    envFrom:
+      - secretRef:
+          name: burrito-datastore
+    extraVolumes:
+      - name: aws-token
+        projected:
+          sources:
+            - serviceAccountToken:
+                audience: sts.amazonaws.com
+                expirationSeconds: 3600
+                path: token
+    extraVolumeMounts:
+      - name: aws-token
+        mountPath: /var/run/secrets/aws
+        readOnly: true
+
+tenants:
+  - namespace:
+      create: false
+      name: burrito-potash

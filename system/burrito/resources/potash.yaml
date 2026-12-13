@@ -1,0 +1,65 @@
+apiVersion: config.terraform.padok.cloud/v1alpha1
+kind: TerraformRepository
+
+metadata:
+  name: potash
+  namespace: burrito-potash
+
+spec:
+  repository:
+    url: git@github.com:rokoucha/potash.git
+  # 版は potash の .opentofu-version に従う
+  opentofu:
+    enabled: true
+---
+apiVersion: config.terraform.padok.cloud/v1alpha1
+kind: TerraformLayer
+
+metadata:
+  name: potash
+  namespace: burrito-potash
+
+spec:
+  repository:
+    name: potash
+    namespace: burrito-potash
+  branch: main
+  path: .
+  remediationStrategy:
+    autoApply: false
+  overrideRunnerSpec:
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+    env:
+      - name: AWS_REGION
+        value: ap-northeast-1
+      - name: AWS_WEB_IDENTITY_TOKEN_FILE
+        value: /var/run/secrets/aws/token
+    envFrom:
+      - secretRef:
+          name: burrito-potash
+    volumes:
+      - name: aws-token
+        projected:
+          sources:
+            - serviceAccountToken:
+                audience: sts.amazonaws.com
+                expirationSeconds: 3600
+                path: token
+    volumeMounts:
+      - name: aws-token
+        mountPath: /var/run/secrets/aws
+        readOnly: true
