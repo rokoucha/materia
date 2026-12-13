@@ -27,7 +27,8 @@ patches:
     target:
       kind: TerraformLayer
   # chart の既定では server がクラスタ全体の Secret を読み書きでき、run も作れる。
-  # webhook を使わないので、表示と plan の再実行に要るものだけにする。
+  # webhook を使わないので、表示に要るものだけにする。layer を書き換えられると、任意のコードを
+  # 各スタックの権限で動かせるので、画面の Sync も使わない。
   - target:
       kind: ClusterRole
       name: burrito-server
@@ -38,9 +39,6 @@ patches:
           - apiGroups: [config.terraform.padok.cloud]
             resources: [terraformlayers, terraformrepositories, terraformpullrequests, terraformruns]
             verbs: [get, list, watch]
-          - apiGroups: [config.terraform.padok.cloud]
-            resources: [terraformlayers]
-            verbs: [patch]
   - target:
       kind: Role
       name: secret-access

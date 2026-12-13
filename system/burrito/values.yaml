@@ -1,6 +1,8 @@
 config:
   burrito:
     controller:
+      # PR の plan は、マージ前のコードを各スタックの権限で動かしてしまうので使わない
+      types: [layer, repository, run]
       timers:
         # push は repositorySync（5分）ごとの確認で拾う。これは差分の見回り
         driftDetection: 24h
@@ -51,6 +53,9 @@ datastore:
         readOnly: true
 
 tenants:
+  - namespace:
+      create: false
+      name: burrito-aws
   - namespace:
       create: false
       name: burrito-cloudflare
