@@ -9,6 +9,7 @@ resources:
   - ./resources/onepassword-items.yaml
   - ./resources/onepassword.yaml
   - ./resources/server-rbac.yaml
+  - ./stacks/aws
   - ./stacks/cloudflare
   - ./stacks/mackerel
   - ./stacks/potash
