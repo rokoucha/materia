@@ -322,6 +322,8 @@ spec:
             k8s:app.kubernetes.io/instance: tempo
       toPorts:
         - ports:
+            - port: "3200"
+              protocol: TCP
             - port: "4317"
               protocol: TCP
     - toFQDNs:

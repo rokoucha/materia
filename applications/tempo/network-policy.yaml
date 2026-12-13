@@ -31,6 +31,13 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/component: opentelemetry-collector
+              app.kubernetes.io/instance: monitoring.otelcol-gateway
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: grafana
           podSelector:
             matchLabels:

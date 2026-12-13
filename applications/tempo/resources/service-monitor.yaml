@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: tempo
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tempo
+      app.kubernetes.io/instance: tempo
+  endpoints:
+    - port: tempo-prom-metrics
+      interval: 30s
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: tempodb_blocklist_(tenant_index_errors_total|poll_duration_seconds_count|length)
+          action: keep
+        # Export the observation count without collecting histogram buckets.
+        - sourceLabels: [__name__]
+          regex: tempodb_blocklist_poll_duration_seconds_count
+          targetLabel: __name__
+          replacement: tempodb_blocklist_polls
