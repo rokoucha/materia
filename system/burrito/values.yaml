@@ -15,6 +15,18 @@ config:
       storage:
         s3:
           bucket: rokoucha-burrito
+    server:
+      basicAuth:
+        enabled: false
+      # client と、入れるユーザーは system/authentik/blueprints/burrito.yaml
+      oidc:
+        enabled: true
+        issuerUrl: https://auth.ggrel.net/application/o/burrito/
+        clientId: burrito
+        redirectUrl: https://burrito.ggrel.net/auth/callback
+      # v0.16.0 は設定を読む前に session を作るので効かず、Secure も期限も付かない。HTTP では HSTS が送らせない
+      session:
+        secure: true
 
 global:
   deployment:
@@ -27,6 +39,26 @@ global:
         memory: 64Mi
       limits:
         memory: 512Mi
+
+server:
+  deployment:
+    # BURRITO_SERVER_OIDC_CLIENTSECRET
+    envFrom:
+      - secretRef:
+          name: burrito-oidc
+  ingress:
+    enabled: true
+    metadata:
+      annotations:
+        haproxy.org/ssl-redirect: "true"
+        # 組み込みのログインが有効な古い Pod を公開しないよう、入れ替わってから作る
+        argocd.argoproj.io/sync-wave: "1"
+    ingressClassName: haproxy
+    host: burrito.ggrel.net
+    tls:
+      - secretName: ggrel-net-tls
+        hosts:
+          - burrito.ggrel.net
 
 datastore:
   deployment:

@@ -107,3 +107,14 @@ spec:
                 name: burrito-webhook
                 port:
                   name: http
+    # 画面と同じホスト名で、Burrito 標準の webhook に届かせない
+    - host: burrito.ggrel.net
+      http:
+        paths:
+          - path: /api/webhook
+            pathType: Exact
+            backend:
+              service:
+                name: burrito-webhook
+                port:
+                  name: http

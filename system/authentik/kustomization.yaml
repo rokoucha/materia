@@ -21,8 +21,14 @@ resources:
   - ./resources/persistent-volume-claim.yaml
   - ./resources/postgresql.yaml
   - ./resources/secret-authentik.yaml
+  - ./resources/secret-burrito-oidc.yaml
 
 configMapGenerator:
+  - name: burrito-blueprint
+    files:
+      - blueprints/burrito.yaml
+    options:
+      disableNameSuffixHash: true
   - name: home-assistant-blueprint
     files:
       - blueprints/home-assistant.yaml

@@ -8,9 +8,9 @@ resources:
   - ./resources/network-policy.yaml
   - ./resources/onepassword-items.yaml
   - ./resources/onepassword.yaml
-  - ./resources/server-rbac.yaml
+  - ./resources/sync-policy.yaml
+  - ./resources/tls.yaml
   - ./resources/webhook.yaml
-  - ./resources/webhook-policy.yaml
   - ./stacks/aws
   - ./stacks/cloudflare
   - ./stacks/mackerel
@@ -36,8 +36,8 @@ patches:
     target:
       kind: TerraformLayer
   # chart の既定では server がクラスタ全体の Secret を読み書きでき、run も作れる。
-  # 標準の webhook を使わず（resources/webhook.yaml）、表示に要るものだけにする。layer を書き換えられると、任意のコードを
-  # 各スタックの権限で動かせるので、画面の Sync も使わない。
+  # 標準の webhook を使わず（resources/webhook.yaml）、表示と画面の Sync に要るものだけにする。
+  # layer の変えられる項目は resources/sync-policy.yaml で Sync の印だけに絞る。
   - target:
       kind: ClusterRole
       name: burrito-server
@@ -48,6 +48,9 @@ patches:
           - apiGroups: [config.terraform.padok.cloud]
             resources: [terraformlayers, terraformrepositories, terraformpullrequests, terraformruns]
             verbs: [get, list, watch]
+          - apiGroups: [config.terraform.padok.cloud]
+            resources: [terraformlayers]
+            verbs: [patch]
   - target:
       kind: Role
       name: secret-access

@@ -1,4 +1,4 @@
-# 変えられる項目は resources/webhook-policy.yaml で同期の印だけに絞る
+# 変えられる項目は resources/sync-policy.yaml で同期の印だけに絞る
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 

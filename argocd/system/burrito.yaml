@@ -13,6 +13,14 @@ spec:
     # chart は一部のリソースに namespace を書かない
     namespace: burrito-system
     server: https://kubernetes.default.svc
+  ignoreDifferences:
+    - jsonPointers:
+        - /data/tls.crt
+        - /data/tls.key
+        - /metadata/annotations/reflector.v1.k8s.emberstack.com~1reflected-at
+        - /metadata/annotations/reflector.v1.k8s.emberstack.com~1reflected-version
+      kind: Secret
+      name: ggrel-net-tls
   project: system
   source:
     path: system/burrito
@@ -23,4 +31,5 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
+      - RespectIgnoreDifferences=true
       - ServerSideApply=true

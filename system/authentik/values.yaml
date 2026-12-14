@@ -52,6 +52,13 @@ server:
           - auth.ggrel.net
 
 worker:
+  # blueprint が読む
+  env:
+    - name: BURRITO_SERVER_OIDC_CLIENTSECRET
+      valueFrom:
+        secretKeyRef:
+          name: burrito-oidc
+          key: BURRITO_SERVER_OIDC_CLIENTSECRET
   containerSecurityContext:
     allowPrivilegeEscalation: false
     capabilities:
@@ -65,4 +72,5 @@ worker:
 
 blueprints:
   configMaps:
+    - burrito-blueprint
     - home-assistant-blueprint

@@ -71,6 +71,14 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: burrito-system
+            k8s:app.kubernetes.io/name: burrito-server
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: cosense-cli-mcp
             k8s:app: cosense-cli-mcp
       toPorts:
