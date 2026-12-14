@@ -1,0 +1,27 @@
+# 変えられる項目は resources/webhook-policy.yaml で同期の印だけに絞る
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+
+metadata:
+  name: burrito-webhook
+
+rules:
+  - apiGroups: [config.terraform.padok.cloud]
+    resources: [terraformrepositories]
+    resourceNames: [alicization]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+
+metadata:
+  name: burrito-webhook
+
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: burrito-webhook
+subjects:
+  - kind: ServiceAccount
+    name: burrito-webhook
+    namespace: burrito-system

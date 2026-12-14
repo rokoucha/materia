@@ -9,10 +9,18 @@ resources:
   - ./resources/onepassword-items.yaml
   - ./resources/onepassword.yaml
   - ./resources/server-rbac.yaml
+  - ./resources/webhook.yaml
+  - ./resources/webhook-policy.yaml
   - ./stacks/aws
   - ./stacks/cloudflare
   - ./stacks/mackerel
   - ./stacks/potash
+
+configMapGenerator:
+  - name: burrito-webhook
+    namespace: burrito-system
+    files:
+      - ./config/webhook.py
 
 helmCharts:
   - name: burrito
@@ -27,7 +35,7 @@ patches:
     target:
       kind: TerraformLayer
   # chart の既定では server がクラスタ全体の Secret を読み書きでき、run も作れる。
-  # webhook を使わないので、表示に要るものだけにする。layer を書き換えられると、任意のコードを
+  # 標準の webhook を使わず（resources/webhook.yaml）、表示に要るものだけにする。layer を書き換えられると、任意のコードを
   # 各スタックの権限で動かせるので、画面の Sync も使わない。
   - target:
       kind: ClusterRole
