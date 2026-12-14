@@ -20,3 +20,10 @@ patches:
       - op: replace
         path: /rules/4/resourceNames
         value: [burrito-potash, burrito-potash-repository]
+  - target:
+      kind: Role
+      name: burrito-webhook
+    patch: |-
+      - op: replace
+        path: /rules/0/resourceNames
+        value: [potash]
