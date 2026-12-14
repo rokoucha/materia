@@ -68,7 +68,7 @@ spec:
       volumes:
         - name: config
           configMap:
-            name: burrito-webhook
+            name: burrito-webhook-script
 ---
 apiVersion: v1
 kind: Service
