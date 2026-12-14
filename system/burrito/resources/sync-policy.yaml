@@ -1,10 +1,10 @@
-# RBAC は項目ごとに絞れない。TerraformRepository の URL を書き換えられると、任意のコードを
-# 各スタックの権限で動かせるので、burrito-webhook には同期の印だけを変えさせる
+# RBAC は項目ごとに絞れない。TerraformRepository の URL や TerraformLayer の Pod の設定を書き換えられると、
+# 任意のコードを各スタックの権限で動かせるので、外に公開している2つには同期の印だけを変えさせる
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 
 metadata:
-  name: burrito-webhook
+  name: burrito-sync
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 
@@ -17,20 +17,26 @@ spec:
         operations: ["*"]
         resources: ["*/*"]
   matchConditions:
+    - name: public
+      expression: >-
+        request.userInfo.username in ['system:serviceaccount:burrito-system:burrito-webhook',
+        'system:serviceaccount:burrito-system:burrito-server']
+  variables:
     - name: webhook
       expression: request.userInfo.username == 'system:serviceaccount:burrito-system:burrito-webhook'
-  variables:
+    - name: resource
+      expression: "variables.webhook ? 'terraformrepositories' : 'terraformlayers'"
     - name: key
-      expression: "'webhook.terraform.padok.cloud/sync-main'"
+      expression: "variables.webhook ? 'webhook.terraform.padok.cloud/sync-main' : 'api.terraform.padok.cloud/sync-now'"
     - name: new
       expression: object.metadata.?annotations.orValue({})
     - name: old
       expression: oldObject.metadata.?annotations.orValue({})
   validations:
     - expression: >-
-        request.operation == 'UPDATE' && request.resource.resource == 'terraformrepositories' &&
+        request.operation == 'UPDATE' && request.resource.resource == variables.resource &&
         request.?subResource.orValue('') == ''
-      message: burrito-webhook may only update TerraformRepositories
+      message: only updates of the synced resource are allowed
     - expression: >-
         object.spec == oldObject.spec &&
         object.metadata.?labels == oldObject.metadata.?labels &&
@@ -38,21 +44,22 @@ spec:
         object.metadata.?finalizers == oldObject.metadata.?finalizers &&
         variables.old.all(k, k == variables.key || (k in variables.new && variables.new[k] == variables.old[k])) &&
         variables.new.all(k, k == variables.key || k in variables.old)
-      message: burrito-webhook may only change the sync annotation
+      message: only the sync annotation may change
     # 読めない時刻を書かれると、Burrito は5分ごとの確認も止める。2月29日の push は拒否されるが、その確認が拾う
     - expression: >-
-        variables.key in variables.new && variables.new[variables.key].matches(
-        '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ((Jan|Mar|May|Jul|Aug|Oct|Dec) ( [1-9]|[12][0-9]|3[01])|(Apr|Jun|Sep|Nov) ( [1-9]|[12][0-9]|30)|Feb ( [1-9]|1[0-9]|2[0-8])) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] UTC 20[0-9][0-9]$')
-      message: burrito-webhook must write a UnixDate in UTC
+        variables.key in variables.new && variables.new[variables.key].matches(variables.webhook ?
+        '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ((Jan|Mar|May|Jul|Aug|Oct|Dec) ( [1-9]|[12][0-9]|3[01])|(Apr|Jun|Sep|Nov) ( [1-9]|[12][0-9]|30)|Feb ( [1-9]|1[0-9]|2[0-8])) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] UTC 20[0-9][0-9]$' :
+        '^true$')
+      message: the sync annotation has an unexpected value
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
 
 metadata:
-  name: burrito-webhook
+  name: burrito-sync
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 
 spec:
-  policyName: burrito-webhook
+  policyName: burrito-sync
   validationActions: [Deny]

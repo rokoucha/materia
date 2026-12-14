@@ -107,6 +107,32 @@ spec:
             - port: "443"
               protocol: TCP
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: server
+  namespace: burrito-system
+
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: burrito-server
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: haproxy-controller
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: haproxy-ingress
+              app.kubernetes.io/name: kubernetes-ingress
+      ports:
+        - port: 8080
+          protocol: TCP
+---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 
@@ -148,6 +174,27 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
+              protocol: TCP
+          # datastore は server にも書き込みを許す。plan を書き換えられると各スタックの権限で apply されるので、表示に要る読み取りだけにする
+          rules:
+            http:
+              - method: GET
+                path: '/api/(logs|plans|stategraph)(\?.*)?'
+    # auth.ggrel.net。LAN の中では HAProxy の Pod に直接つながる
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: haproxy-controller
+            k8s:app.kubernetes.io/instance: haproxy-ingress
+            k8s:app.kubernetes.io/name: kubernetes-ingress
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: auth.ggrel.net
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2

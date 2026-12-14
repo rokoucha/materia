@@ -7,8 +7,9 @@ main を plan し、そのまま apply する。途中に承認はない。
 - `aws` の role は AWS の管理者。この repository か alicization の main に書ける者は AWS の管理者になれるので、main の保護を外さない
 - PR の plan は、マージ前のコードを管理者の権限で動かしてしまうので `values.yaml` の `types` で止めている
 - main への push は GitHub の webhook で受けてすぐ plan する。届かなくても5分ごとの確認で拾う
-- 公開するのは `config/webhook.py` だけ。署名を確かめて TerraformRepository に同期の印を付ける。Burrito 標準の webhook は、
-  クラスタ全体の Secret を読む権限が要るので使わず、画面も公開しない
+- webhook は `config/webhook.py` が受け、署名を確かめて TerraformRepository に同期の印を付ける。Burrito 標準の webhook は、
+  クラスタ全体の Secret を読む権限が要るので使わない
+- 外に公開している画面と webhook には、`resources/sync-policy.yaml` で同期の印しか変えさせない
 - AWS は ServiceAccount の token で認証する。role は alicization の `aws/burrito.tf`
 - 失敗と、直らない差分は Mackerel が知らせる。apply は同じ plan で計4回まで試し、その後は次の push、見回り、下の手順まで止まる
 - 止めるには `runner.yaml` の `autoApply` を `false` にして main に入れる
@@ -16,12 +17,11 @@ main を plan し、そのまま apply する。途中に承認はない。
 
 ## 画面
 
-```sh
-kubectl -n burrito-system get secret burrito-admin-credentials -o jsonpath='{.data.password}' | base64 -d
-kubectl -n burrito-system port-forward svc/burrito-server 8080:80
-```
+<https://burrito.ggrel.net> に authentik で入る。入れるユーザーは `system/authentik/blueprints/burrito.yaml` で決める。
+ログインは期限切れにならないので、ユーザーを外したら `burrito-server` を再起動する。client secret を替えたら、authentik の管理画面で
+blueprint `materia-burrito` を適用し直す。
 
-<http://localhost:8080> に `admin` で入る。見るだけで、Sync は権限を渡していないので失敗する。plan をやり直すには次を使う。
+画面の Sync で plan をやり直せる。plan の後に apply もする。画面を使えないときは次を使う。
 
 ```sh
 kubectl -n burrito-<スタック> annotate terraformlayer <スタック> api.terraform.padok.cloud/sync-now=true --overwrite
@@ -34,6 +34,7 @@ kubectl -n burrito-<スタック> annotate terraformlayer <スタック> api.ter
 | 項目 | フィールド |
 | --- | --- |
 | `burrito-datastore` | `AWS_ROLE_ARN` |
+| `burrito-oidc` | `BURRITO_SERVER_OIDC_CLIENTSECRET`（authentik も同じ項目を読む） |
 | `burrito-webhook` | `WEBHOOK_SECRET`（GitHub の webhook と同じ値） |
 | `burrito-aws` | `AWS_ROLE_ARN` |
 | `burrito-cloudflare` | `AWS_ROLE_ARN`、`CLOUDFLARE_API_TOKEN` |
@@ -50,7 +51,7 @@ kubectl -n burrito-<スタック> annotate terraformlayer <スタック> api.ter
 - Secret: 1Password の `burrito-webhook` の `WEBHOOK_SECRET`
 - Events: push だけ
 
-`resources/webhook-policy.yaml` を変えたら、反映後に `python3 tests/burrito-webhook-policy.py` で拒否されることを確かめる。
+`resources/sync-policy.yaml` を変えたら、反映後に `python3 tests/burrito-sync-policy.py` で拒否されることを確かめる。
 
 ## スタックを足す
 
