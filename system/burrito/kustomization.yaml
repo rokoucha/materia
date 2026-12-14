@@ -17,7 +17,8 @@ resources:
   - ./stacks/potash
 
 configMapGenerator:
-  - name: burrito-webhook
+  # Role の resourceNames にある名前と同じにすると、kustomize がそちらにもハッシュを付けてしまう
+  - name: burrito-webhook-script
     namespace: burrito-system
     files:
       - ./config/webhook.py
