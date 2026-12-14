@@ -195,6 +195,7 @@ rules:
   - secrets
   resourceNames:
   - authentik
+  - burrito-oidc
   verbs:
   - update
   - patch
@@ -223,6 +224,7 @@ rules:
   - onepassworditems/finalizers
   resourceNames:
   - authentik
+  - burrito-oidc
   verbs:
   - update
   - patch
