@@ -193,6 +193,8 @@ try:
                 connect(ns, source, 'https://example.com/', False)
             elif app == 'cosense-cli-mcp':
                 for endpoint in ('https://scrapbox.io/api/pages/help-jp?limit=1',
+                                 'https://chatgpt.com/oauth/client.json',
+                                 'https://claude.ai/oauth/mcp-oauth-client-metadata',
                                  'https://storage.googleapis.com/', 'https://api.gyazo.com/api/oembed'):
                     connect(ns, source, endpoint, True)
                 connect(ns, source, 'https://example.com/', False)

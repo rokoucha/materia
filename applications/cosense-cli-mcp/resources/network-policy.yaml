@@ -50,6 +50,8 @@ spec:
         - matchName: scrapbox.io
         - matchName: storage.googleapis.com
         - matchName: api.gyazo.com
+        - matchName: chatgpt.com
+        - matchName: claude.ai
       toPorts:
         - ports:
             - port: "443"
