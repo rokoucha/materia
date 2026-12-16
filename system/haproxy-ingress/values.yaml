@@ -39,7 +39,8 @@ controller:
       Strict-Transport-Security "max-age=31536000"
     quic-alt-svc-max-age: "86400"
     # Emit access logs for TLS rollout decisions without request contents.
-    log-format: 'frontend=%ft backend=%b status=%ST fc_protocol=%[ssl_fc_protocol] fc_curve=%[ssl_fc_curve] fc_cipher=%[ssl_fc_cipher] bc_protocol=%[ssl_bc_protocol] bc_curve=%[ssl_bc_curve] timers=%TR/%Tw/%Tc/%Tr/%Ta term=%tsc'
+    # client and sni identify which clients still negotiate legacy TLS parameters.
+    log-format: 'frontend=%ft backend=%b status=%ST client=%ci sni=%{+Q}[ssl_fc_sni] fc_protocol=%[ssl_fc_protocol] fc_curve=%[ssl_fc_curve] fc_cipher=%[ssl_fc_cipher] bc_protocol=%[ssl_bc_protocol] bc_curve=%[ssl_bc_curve] timers=%TR/%Tw/%Tc/%Tr/%Ta term=%tsc'
 
   extraVolumeMounts:
     - name: forward-auth-lua
