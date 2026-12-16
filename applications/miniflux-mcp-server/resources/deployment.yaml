@@ -21,7 +21,7 @@ spec:
         - name: ghcr-credentials
       containers:
         - name: miniflux-mcp-server
-          image: ghcr.io/rokoucha/miniflux-mcp-server:20261113.235421
+          image: ghcr.io/rokoucha/miniflux-mcp-server:20261215.161238
           envFrom:
             - configMapRef:
                 name: config
