@@ -21,7 +21,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - image: ghcr.io/mastodon/mastodon:v5.0.2
+        - image: ghcr.io/mastodon/mastodon:v5.0.3
           name: mastodon-migration
           securityContext:
             allowPrivilegeEscalation: false
