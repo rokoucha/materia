@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: cloudflare-ddns
-          image: ghcr.io/rokoucha/cloudflare-ddns:20261217.043710
+          image: ghcr.io/rokoucha/cloudflare-ddns:20261218.095140
           imagePullPolicy: IfNotPresent
           args:
             - -e
