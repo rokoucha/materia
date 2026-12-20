@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: collector
+  annotations:
+    pd.materia.rokoucha.com/replaces-replicaset: collector-84dfc7f444
 spec:
   updateStrategy:
     type: RollingUpdate
