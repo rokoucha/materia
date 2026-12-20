@@ -33,3 +33,19 @@ spec:
       type: RuntimeDefault
     runAsUser: 1000
     fsGroup: 1000
+---
+# The operator owns redis-headless and exposes IPv4 only.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-dual
+spec:
+  clusterIP: None
+  ipFamilyPolicy: PreferDualStack
+  selector:
+    app: redis
+    redis_setup_type: standalone
+    role: standalone
+  ports:
+    - name: redis-client
+      port: 6379
