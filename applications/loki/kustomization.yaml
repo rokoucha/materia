@@ -16,6 +16,13 @@ resources:
 
 patches:
   - target:
+      kind: Service
+      name: "loki|loki-gateway"
+    patch: |-
+      - op: add
+        path: /spec/ipFamilyPolicy
+        value: PreferDualStack
+  - target:
       group: rbac.authorization.k8s.io
       kind: ClusterRole
       name: loki-clusterrole

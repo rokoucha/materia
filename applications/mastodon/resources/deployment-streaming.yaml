@@ -38,6 +38,8 @@ spec:
               containerPort: 4000
           command: ["node", "./streaming"]
           env:
+            - name: NODE_OPTIONS
+              value: --dns-result-order=ipv6first
             - name: TRUSTED_PROXY_IP
               valueFrom:
                 configMapKeyRef:

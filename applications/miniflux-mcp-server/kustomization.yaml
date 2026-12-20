@@ -16,6 +16,7 @@ resources:
 configMapGenerator:
   - name: config
     literals:
+      - NODE_OPTIONS=--dns-result-order=ipv6first
       - ISSUER=https://miniflux-mcp.ggrel.net
       - MINIFLUX_URL=http://service.miniflux.svc:8080
       - DATABASE_PATH=/data/oauth.sqlite

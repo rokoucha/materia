@@ -14,5 +14,6 @@ resources:
 configMapGenerator:
   - name: config
     literals:
+      - NODE_OPTIONS=--dns-result-order=ipv6first
       - ISSUER=https://ccm.ggrel.net
       - OAUTH_CLIENTS_JSON=[{"id":"chatgpt","redirectUris":["https://chatgpt.com/connector/oauth/c6997YKGPl-u","https://chatgpt.com/connector_platform_oauth_redirect"]},{"id":"claude","redirectUris":["https://claude.ai/api/mcp/auth_callback"]}]

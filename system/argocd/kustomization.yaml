@@ -21,6 +21,13 @@ resources:
   - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 
 patches:
+  - target:
+      kind: Service
+      name: "argocd-repo-server|argocd-server"
+    patch: |-
+      - op: add
+        path: /spec/ipFamilyPolicy
+        value: PreferDualStack
   - path: ./patches/argocd-application-controller.yaml
   - path: ./patches/argocd-cm.yaml
   - path: ./patches/argocd-cmd-params-cm.yaml
