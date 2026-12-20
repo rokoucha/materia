@@ -28,6 +28,7 @@ class API:
         self.pods, self.writes = pods, []
         self.status = {}
         self.job_finished = False
+        self.rs_error = None
         self.pool_cidrs = [str(CIDR)]
         self.trusted = "fd00::/108,::ffff:10.244.0.0/112,10.244.0.0/16," + str(CIDR)
         self.deployments = {
@@ -53,6 +54,10 @@ class API:
             return {"data": {"pool": "pd-test", "podCIDR": str(CIDR)}}
         if path.endswith("/pd-migration-status"):
             return {"data": self.status}
+        if path == "/apis/apps/v1/namespaces/app/replicasets/controller":
+            if self.rs_error:
+                raise m.urllib.error.HTTPError(path, self.rs_error, "error", {}, None)
+            return {}
         if "/jobs/" in path:
             return {"status": {"conditions": [{"type": "Complete", "status": "True"}] if self.job_finished else []}}
         if "ciliumpodippools/" in path:
@@ -247,6 +252,48 @@ class MigrationTests(unittest.TestCase):
         api.writes = []
         m.reconcile(api)
         self.assertFalse(api.evictions())
+
+    def retired_controller(self):
+        api = API([pod()])
+        m.reconcile(api)
+        api.status = api.writes[-1][1]["data"]
+        replacement = pod("DaemonSet", "240b:10:3f6d:1403:1000::42")
+        replacement["metadata"]["uid"] = "new-pod"
+        replacement["metadata"]["ownerReferences"][0]["uid"] = "new-controller"
+        api.pods = [replacement]
+        api.writes.clear()
+        api.rs_error = 404
+        return api
+
+    def test_deleted_replicaset_completes_without_another_eviction(self):
+        api = self.retired_controller()
+        with patch.object(m, "verify_egress") as verify:
+            m.reconcile(api)
+        verify.assert_called_once_with(CIDR)
+        self.assertEqual(api.writes[-1][1]["data"]["phase"], "pods-ready")
+        self.assertIsNone(api.writes[-1][1]["data"]["pendingOwner"])
+        self.assertFalse(api.evictions())
+
+    def test_retirement_requires_absent_controller_and_healthy_pool(self):
+        for case in ("exists", "unready", "terminating", "old", "forbidden"):
+            with self.subTest(case=case):
+                api = self.retired_controller()
+                if case == "exists":
+                    api.rs_error = None
+                if case == "unready":
+                    api.pods[0]["status"]["conditions"] = []
+                if case == "terminating":
+                    api.pods[0]["metadata"]["deletionTimestamp"] = "now"
+                if case == "old":
+                    api.pods[0]["status"]["podIPs"] = [{"ip": "fd00::42"}]
+                if case == "forbidden":
+                    api.rs_error = 403
+                    with self.assertRaises(m.urllib.error.HTTPError):
+                        m.reconcile(api)
+                else:
+                    m.reconcile(api)
+                    self.assertEqual(api.writes[-1][1]["data"]["pendingOwner"], "owner-1")
+                self.assertFalse(api.evictions())
 
     def test_pdb_is_never_bypassed(self):
         api = API([pod()])

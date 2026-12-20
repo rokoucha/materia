@@ -132,6 +132,26 @@ def sync_proxy_trust(api, cidr):
     return True
 
 
+def retired_replicaset(api, previous, pods, old):
+    # A controller change (e.g. Deployment -> DaemonSet) cannot produce
+    # a replacement owned by the old UID. Only close a completed migration.
+    if previous.get("pendingKind") != "ReplicaSet" or old or not pods:
+        return False
+    if any(not ready(p) or p["metadata"].get("deletionTimestamp")
+           or any(o.get("uid") == previous["pendingOwner"] for o in p["metadata"].get("ownerReferences", []))
+           for p in pods):
+        return False
+    try:
+        api.request("/apis/apps/v1/namespaces/" + previous["pendingNamespace"] +
+                    "/replicasets/" + previous["pendingOwnerName"])
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        error.close()
+        return True
+    return False
+
+
 def write_status(api, status):
     data = dict.fromkeys(("pendingOwner", "pendingKind", "pendingOwnerName", "previousUIDs", "pendingUID", "pendingNamespace", "pendingName", "blocked", "evicted", "egressVerified"))
     data.update(status)
@@ -198,7 +218,8 @@ def reconcile(api, approved=()):
             job = api.request("/apis/batch/v1/namespaces/" + previous["pendingNamespace"] + "/jobs/" + previous["pendingOwnerName"])
             finished = any(c["type"] in ("Complete", "Failed") and c["status"] == "True"
                            for c in job.get("status", {}).get("conditions", []))
-        if not finished and not any(ready(p) for p in replacement):
+        if not finished and not any(ready(p) for p in replacement) and not (
+                original is None and retired_replicaset(api, previous, pods, old)):
             status.update({k: previous[k] for k in ("pendingOwner", "pendingKind", "pendingOwnerName", "previousUIDs", "pendingUID", "pendingNamespace", "pendingName") if k in previous})
             status["blocked"] = "waiting for evicted workload replacement"
             write_status(api, status)
