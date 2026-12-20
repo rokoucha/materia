@@ -26,7 +26,7 @@ rules:
     resources: [ciliumnodes, ciliumpodippools]
     verbs: [get, list]
   - apiGroups: [apps]
-    resources: [replicasets]
+    resources: [replicasets, daemonsets]
     verbs: [get]
   - apiGroups: [batch]
     resources: [jobs]

@@ -29,6 +29,7 @@ class API:
         self.status = {}
         self.job_finished = False
         self.rs_error = None
+        self.available = 1
         self.pool_cidrs = [str(CIDR)]
         self.trusted = "fd00::/108,::ffff:10.244.0.0/112,10.244.0.0/16," + str(CIDR)
         self.deployments = {
@@ -54,7 +55,10 @@ class API:
             return {"data": {"pool": "pd-test", "podCIDR": str(CIDR)}}
         if path.endswith("/pd-migration-status"):
             return {"data": self.status}
-        if path == "/apis/apps/v1/namespaces/app/replicasets/controller":
+        if path == "/apis/apps/v1/namespaces/app/daemonsets/controller":
+            return {"metadata": {"generation": 1}, "status": {"observedGeneration": 1,
+                    "desiredNumberScheduled": 1, "numberAvailable": self.available, "updatedNumberScheduled": 1}}
+        if path == "/apis/apps/v1/namespaces/app/replicasets/controller-abc":
             if self.rs_error:
                 raise m.urllib.error.HTTPError(path, self.rs_error, "error", {}, None)
             return {}
@@ -257,6 +261,7 @@ class MigrationTests(unittest.TestCase):
         api = API([pod()])
         m.reconcile(api)
         api.status = api.writes[-1][1]["data"]
+        api.status["pendingOwnerName"] = "controller-abc"
         replacement = pod("DaemonSet", "240b:10:3f6d:1403:1000::42")
         replacement["metadata"]["uid"] = "new-pod"
         replacement["metadata"]["ownerReferences"][0]["uid"] = "new-controller"
@@ -275,9 +280,13 @@ class MigrationTests(unittest.TestCase):
         self.assertFalse(api.evictions())
 
     def test_retirement_requires_absent_controller_and_healthy_pool(self):
-        for case in ("exists", "unready", "terminating", "old", "forbidden"):
+        for case in ("exists", "unready", "terminating", "old", "forbidden", "unrelated", "partial"):
             with self.subTest(case=case):
                 api = self.retired_controller()
+                if case == "partial":
+                    api.available = 0
+                if case == "unrelated":
+                    api.pods[0]["metadata"]["ownerReferences"][0]["name"] = "other"
                 if case == "exists":
                     api.rs_error = None
                 if case == "unready":

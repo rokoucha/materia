@@ -141,15 +141,29 @@ def retired_replicaset(api, previous, pods, old):
            or any(o.get("uid") == previous["pendingOwner"] for o in p["metadata"].get("ownerReferences", []))
            for p in pods):
         return False
+    # Accept only a same-namespace DaemonSet replacing deployment-<hash>.
+    name, _, suffix = previous["pendingOwnerName"].rpartition("-")
+    ns = previous["pendingNamespace"]
+    if not suffix or not any(
+            p["metadata"]["namespace"] == ns and any(
+                o.get("controller") and o.get("kind") == "DaemonSet" and o["name"] == name
+                for o in p["metadata"].get("ownerReferences", [])) for p in pods):
+        return False
+    base = "/apis/apps/v1/namespaces/" + ns
     try:
-        api.request("/apis/apps/v1/namespaces/" + previous["pendingNamespace"] +
-                    "/replicasets/" + previous["pendingOwnerName"])
+        api.request(base + "/replicasets/" + previous["pendingOwnerName"])
     except urllib.error.HTTPError as error:
         if error.code != 404:
             raise
         error.close()
-        return True
-    return False
+    else:
+        return False
+    ds = api.request(base + "/daemonsets/" + name)
+    status = ds["status"]
+    desired = status["desiredNumberScheduled"]
+    return (not ds["metadata"].get("deletionTimestamp") and desired > 0
+            and status["observedGeneration"] == ds["metadata"]["generation"]
+            and status["updatedNumberScheduled"] == status["numberAvailable"] == desired)
 
 
 def write_status(api, status):
