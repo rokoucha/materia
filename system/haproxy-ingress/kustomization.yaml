@@ -26,3 +26,8 @@ resources:
   - ./resources/forward-auth-validation-rules.yaml
   - ./resources/service-load-balancer.yaml
   - ./resources/kalium-web.yaml
+
+configMapGenerator:
+  - name: prefer-gua
+    files:
+      - resources/prefer-gua.lua

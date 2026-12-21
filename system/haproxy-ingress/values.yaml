@@ -43,12 +43,19 @@ controller:
     log-format: 'frontend=%ft backend=%b status=%ST client=%ci sni=%{+Q}[ssl_fc_sni] fc_protocol=%[ssl_fc_protocol] fc_curve=%[ssl_fc_curve] fc_cipher=%[ssl_fc_cipher] bc_protocol=%[ssl_bc_protocol] bc_curve=%[ssl_bc_curve] timers=%TR/%Tw/%Tc/%Tr/%Ta term=%tsc'
 
   extraVolumeMounts:
+    - name: prefer-gua
+      mountPath: /etc/haproxy/prefer-gua.lua
+      subPath: prefer-gua.lua
+      readOnly: true
     - name: forward-auth-lua
       mountPath: /etc/haproxy/forward-auth.lua
       subPath: forward-auth.lua
       readOnly: true
 
   extraVolumes:
+    - name: prefer-gua
+      configMap:
+        name: prefer-gua
     - name: forward-auth-lua
       configMap:
         name: haproxy-forward-auth-lua
@@ -57,6 +64,7 @@ controller:
     global
       # The structured client-native model drops retries: 0 as an unset value.
       httpclient.retries 0
+      lua-load /etc/haproxy/prefer-gua.lua
 
     listen materia_forward_auth_relay
       mode http
