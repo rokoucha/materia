@@ -47,6 +47,9 @@ def render(plan, output):
     update("talpatches/all/25-resolver.yaml", {
         ".nameservers": [{"address": IPv6Address(plan["routerAddress"])}, {"address": "172.16.2.1"}],
     })
+    update("talpatches/all/26-resolver-route.yaml", {
+        ".routes[0].destination": f'{IPv6Address(plan["routerAddress"])}/128',
+    })
     update("talpatches/all/20-network.yaml", {
         ".podSubnets[1]": IPv6Network(plan["defaultCIDR"]),
         ".serviceSubnets[1]": IPv6Network(plan["serviceCIDR"]),

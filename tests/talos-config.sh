@@ -24,6 +24,8 @@ chmod +x "${OP_BIN}"
 
 for node in hydrogen lithium phosphorus; do
   config="${TALOS_OUT_DIR}/materia-cluster-${node}.yaml"
+  upstream=$("${YQ_BIN}" -r 'select(.kind == "ResolverConfig") | .nameservers[0].address' "${config}")
+  DNS_ROUTE="$upstream/128" "${YQ_BIN}" -e 'select(.kind == "LinkConfig" and .name == "ethSel0") | (.routes | any_c(.destination == strenv(DNS_ROUTE) and .gateway == null)) and (.routes | any_c(.gateway == "172.16.2.1"))' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "ResolverConfig") | (.nameservers | length) == 2 and (.nameservers[0].address | test("^[23][0-9a-f]{3}:")) and .nameservers[1].address == "172.16.2.1" and .hostDNS.enabled == true and .hostDNS.forwardKubeDNSToHost == true' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeletConfig") | .config.serverTLSBootstrap == true' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "SecurityProfileConfig") | .workloadIsolation == true' "${config}" >/dev/null
@@ -98,6 +100,7 @@ for node in hydrogen lithium phosphorus; do
   config="${preview}/rendered/materia-cluster-${node}.yaml"
   "${YQ_BIN}" -e 'select(.kind == "KubeNetworkConfig") | .serviceSubnets[1] == "240b:10:1234:5603:2000::/108" and .podSubnets[1] == "240b:10:1234:5603:3000::/108"' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeletConfig") | .clusterDNS[0] == "240b:10:1234:5603:2000::a" and .clusterDNS[1] == "10.96.0.10"' "${config}" >/dev/null
+  "${YQ_BIN}" -e 'select(.kind == "LinkConfig" and .name == "ethSel0") | (.routes | any_c(.destination == "240b:10:1234:5602::1/128" and .gateway == null))' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "ResolverConfig") | .nameservers[0].address == "240b:10:1234:5602::1"' "${config}" >/dev/null
 done
 "${YQ_BIN}" -o=json '.defaultCIDR = .podCIDR' "${work_dir}/pd.json" >"${work_dir}/bad.json"
