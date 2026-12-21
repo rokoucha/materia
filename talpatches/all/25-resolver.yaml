@@ -1,6 +1,7 @@
 apiVersion: v1alpha1
 kind: ResolverConfig
 nameservers:
+  - address: 240b:10:3f6d:1402:2e0:b4ff:fe6c:8087
   - address: 172.16.2.1
 hostDNS:
   enabled: true

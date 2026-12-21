@@ -24,7 +24,9 @@ chmod +x "${OP_BIN}"
 
 for node in hydrogen lithium phosphorus; do
   config="${TALOS_OUT_DIR}/materia-cluster-${node}.yaml"
-  "${YQ_BIN}" -e 'select(.kind == "ResolverConfig") | (.nameservers | length) == 1 and .nameservers[0].address == "172.16.2.1" and .hostDNS.enabled == true and .hostDNS.forwardKubeDNSToHost == true' "${config}" >/dev/null
+  upstream=$("${YQ_BIN}" -r 'select(.kind == "ResolverConfig") | .nameservers[0].address' "${config}")
+  DNS_ROUTE="$upstream/128" "${YQ_BIN}" -e 'select(.kind == "LinkConfig" and .name == "ethSel0") | (.routes | any_c(.destination == strenv(DNS_ROUTE) and .gateway == null)) and (.routes | any_c(.gateway == "172.16.2.1"))' "${config}" >/dev/null
+  "${YQ_BIN}" -e 'select(.kind == "ResolverConfig") | (.nameservers | length) == 2 and (.nameservers[0].address | test("^[23][0-9a-f]{3}:")) and .nameservers[1].address == "172.16.2.1" and .hostDNS.enabled == true and .hostDNS.forwardKubeDNSToHost == true' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeletConfig") | .config.serverTLSBootstrap == true' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "SecurityProfileConfig") | .workloadIsolation == true' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "UnattendedInstallConfig") | .installer.image | test("^factory.talos.dev/metal-installer-secureboot/[a-f0-9]{64}:v[0-9.]+$")' "${config}" >/dev/null
@@ -68,4 +70,41 @@ if TALOSCTL_BIN=false ./scripts/talos-genconfig.sh >/dev/null 2>&1; then
   echo "Failed validation unexpectedly succeeded" >&2; exit 1
 fi
 [[ "${before}" == "$(shasum "${TALOS_OUT_DIR}"/*)" ]]
+
+# Render a different PD generation with no live cluster, router, or 1Password.
+cat >"${work_dir}/pd.json" <<'JSON'
+{
+  "delegatedPrefix": "240b:10:1234:5600::/56",
+  "pool": "pd-240b0010123456000000000000000000",
+  "nodeCIDR": "240b:10:1234:5602::/64",
+  "routerAddress": "240b:10:1234:5602::1",
+  "reservedCIDR": "240b:10:1234:5603::/64",
+  "podCIDR": "240b:10:1234:5603:1000::/108",
+  "serviceCIDR": "240b:10:1234:5603:2000::/108",
+  "clusterDNS": "240b:10:1234:5603:2000::a",
+  "defaultCIDR": "240b:10:1234:5603:3000::/108",
+  "lbCIDR": "240b:10:1234:5603:ffff::/112"
+}
+JSON
+preview="${work_dir}/preview"
+python3 scripts/preview-pd.py "${work_dir}/pd.json" "${preview}"
+"${YQ_BIN}" -e '.providerIpPrefixes[3] == "240b:10:1234:5602:da9e:f3ff:fe9d:854e/128"' "${preview}/system/kubelet-csr-approver/values.yaml" >/dev/null
+"${YQ_BIN}" -e '.ipam.operator.autoCreateCiliumPodIPPools.default.ipv6.cidrs[0] == "240b:10:1234:5603:3000::/108"' "${preview}/system/cilium/values.yaml" >/dev/null
+cp -R talpatches/node "${preview}/talpatches/"
+for file in talpatches/all/*; do
+  [[ -f "${preview}/${file}" ]] || cp "${file}" "${preview}/${file}"
+done
+cp -R schematics topf.yaml "${preview}/"
+TOPFCONFIG="${preview}/topf.yaml" TALOS_OUT_DIR="${preview}/rendered" ./scripts/talos-genconfig.sh
+for node in hydrogen lithium phosphorus; do
+  config="${preview}/rendered/materia-cluster-${node}.yaml"
+  "${YQ_BIN}" -e 'select(.kind == "KubeNetworkConfig") | .serviceSubnets[1] == "240b:10:1234:5603:2000::/108" and .podSubnets[1] == "240b:10:1234:5603:3000::/108"' "${config}" >/dev/null
+  "${YQ_BIN}" -e 'select(.kind == "KubeletConfig") | .clusterDNS[0] == "240b:10:1234:5603:2000::a" and .clusterDNS[1] == "10.96.0.10"' "${config}" >/dev/null
+  "${YQ_BIN}" -e 'select(.kind == "LinkConfig" and .name == "ethSel0") | (.routes | any_c(.destination == "240b:10:1234:5602::1/128" and .gateway == null))' "${config}" >/dev/null
+  "${YQ_BIN}" -e 'select(.kind == "ResolverConfig") | .nameservers[0].address == "240b:10:1234:5602::1"' "${config}" >/dev/null
+done
+"${YQ_BIN}" -o=json '.defaultCIDR = .podCIDR' "${work_dir}/pd.json" >"${work_dir}/bad.json"
+if python3 scripts/preview-pd.py "${work_dir}/bad.json" "${work_dir}/bad" 2>/dev/null; then
+  echo "Overlapping allocation was accepted" >&2; exit 1
+fi
 echo "TOPF integration checks passed"

@@ -1,0 +1,6 @@
+# Never send internal DNS queries to a former delegation via the default route.
+apiVersion: v1alpha1
+kind: LinkConfig
+name: ethSel0
+routes:
+  - destination: 240b:10:3f6d:1402:2e0:b4ff:fe6c:8087/128
