@@ -8,7 +8,7 @@ local function reconcile(backend)
         if server:is_backup() or (weight ~= 0 and weight ~= 1 and weight ~= 256) then
             return -- Respect custom balancing policies.
         end
-        if weight > 0 and server:get_addr():match("^%d+%.") then
+        if weight > 0 and server:get_addr():match("^%d+%.") and not server:get_stats().status:match("^MAINT") then
             has_v4 = true
         end
     end
