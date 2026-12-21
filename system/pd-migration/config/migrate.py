@@ -132,6 +132,43 @@ def sync_proxy_trust(api, cidr):
     return True
 
 
+def retired_replicaset(api, previous, pods, old, before):
+    # A controller change (e.g. Deployment -> DaemonSet) cannot produce
+    # a replacement owned by the old UID. Only close a completed migration.
+    if previous.get("pendingKind") != "ReplicaSet" or old or not pods:
+        return False
+    if any(not ready(p) or p["metadata"].get("deletionTimestamp")
+           or any(o.get("uid") == previous["pendingOwner"] for o in p["metadata"].get("ownerReferences", []))
+           for p in pods):
+        return False
+    # Accept only a same-namespace DaemonSet replacing deployment-<hash>.
+    name, _, suffix = previous["pendingOwnerName"].rpartition("-")
+    ns = previous["pendingNamespace"]
+    successors = [o["uid"] for p in pods
+                  if p["metadata"]["namespace"] == ns and p["metadata"]["uid"] not in before
+                  for o in p["metadata"].get("ownerReferences", [])
+                  if o.get("controller") and o["kind"] == "DaemonSet" and o["name"] == name]
+    if not suffix or not successors:
+        return False
+    base = "/apis/apps/v1/namespaces/" + ns
+    try:
+        api.request(base + "/replicasets/" + previous["pendingOwnerName"])
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        error.close()
+    else:
+        return False
+    ds = api.request(base + "/daemonsets/" + name)
+    status = ds["status"]
+    desired = status["desiredNumberScheduled"]
+    meta = ds["metadata"]
+    return (meta.get("annotations", {}).get(PREFIX + "replaces-replicaset") == previous["pendingOwnerName"]
+            and not meta.get("deletionTimestamp") and desired > 0 and successors.count(meta["uid"]) == desired
+            and status["observedGeneration"] == ds["metadata"]["generation"]
+            and status["updatedNumberScheduled"] == status["numberAvailable"] == desired)
+
+
 def write_status(api, status):
     data = dict.fromkeys(("pendingOwner", "pendingKind", "pendingOwnerName", "previousUIDs", "pendingUID", "pendingNamespace", "pendingName", "blocked", "evicted", "egressVerified"))
     data.update(status)
@@ -198,7 +235,8 @@ def reconcile(api, approved=()):
             job = api.request("/apis/batch/v1/namespaces/" + previous["pendingNamespace"] + "/jobs/" + previous["pendingOwnerName"])
             finished = any(c["type"] in ("Complete", "Failed") and c["status"] == "True"
                            for c in job.get("status", {}).get("conditions", []))
-        if not finished and not any(ready(p) for p in replacement):
+        if not finished and not any(ready(p) for p in replacement) and not (
+                original is None and retired_replicaset(api, previous, pods, old, before)):
             status.update({k: previous[k] for k in ("pendingOwner", "pendingKind", "pendingOwnerName", "previousUIDs", "pendingUID", "pendingNamespace", "pendingName") if k in previous})
             status["blocked"] = "waiting for evicted workload replacement"
             write_status(api, status)
