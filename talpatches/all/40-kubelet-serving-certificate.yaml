@@ -2,3 +2,6 @@ apiVersion: v1alpha1
 kind: KubeletConfig
 config:
   serverTLSBootstrap: true
+clusterDNS:
+  - 240b:10:3f6d:1403:2000::a
+  - 10.96.0.10
