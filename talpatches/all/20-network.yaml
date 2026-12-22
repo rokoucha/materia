@@ -6,5 +6,5 @@ podSubnets:
   - fd00::/108
 serviceSubnets:
   - 10.96.0.0/12
-  - fd01::/108
+  - 240b:10:3f6d:1403:2000::/108
 nodeCIDRMaskSizeIPv6: 120
