@@ -26,7 +26,7 @@ ipam:
           cidrs: [10.244.0.0/16]
           maskSize: 24
         ipv6:
-          cidrs: [fd00::/108]
+          cidrs: [240b:10:3f6d:1403:3000::/108]
           maskSize: 120
 egressMasqueradeInterfaces: "enp+ ethSel0.30"
 enableIPv6Masquerade: false

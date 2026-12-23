@@ -105,7 +105,7 @@ def sync_proxy_trust(api, cidr):
             if network.version != 6 or network.prefixlen != 108 or not network.is_global:
                 raise ValueError("invalid managed proxy network: " + value)
             networks.add(str(network))
-    trusted = ",".join(["fd00::/108", "::ffff:10.244.0.0/112", "10.244.0.0/16"] + sorted(networks))
+    trusted = ",".join(["::ffff:10.244.0.0/112", "10.244.0.0/16"] + sorted(networks))
     path = "/api/v1/namespaces/mastodon/configmaps/proxy-trust"
     if api.request(path).get("data", {}).get("TRUSTED_PROXY_IP") != trusted:
         api.request(path, {"data": {"TRUSTED_PROXY_IP": trusted}}, "PATCH")

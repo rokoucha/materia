@@ -3,7 +3,7 @@ kind: KubeNetworkConfig
 dnsDomain: materia-cluster.ggrel.net
 podSubnets:
   - 10.244.0.0/16
-  - fd00::/108
+  - 240b:10:3f6d:1403:3000::/108
 serviceSubnets:
   - 10.96.0.0/12
   - 240b:10:3f6d:1403:2000::/108

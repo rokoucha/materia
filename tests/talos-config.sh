@@ -22,6 +22,7 @@ MOCK
 chmod +x "${OP_BIN}"
 ./scripts/talos-genconfig.sh
 
+default_cidr=$("${YQ_BIN}" -r '.ipam.operator.autoCreateCiliumPodIPPools.default.ipv6.cidrs[0]' system/cilium/values.yaml)
 for node in hydrogen lithium phosphorus; do
   config="${TALOS_OUT_DIR}/materia-cluster-${node}.yaml"
   upstream=$("${YQ_BIN}" -r 'select(.kind == "ResolverConfig") | .nameservers[0].address' "${config}")
@@ -31,7 +32,7 @@ for node in hydrogen lithium phosphorus; do
   "${YQ_BIN}" -e 'select(.kind == "SecurityProfileConfig") | .workloadIsolation == true' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "UnattendedInstallConfig") | .installer.image | test("^factory.talos.dev/metal-installer-secureboot/[a-f0-9]{64}:v[0-9.]+$")' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "UnattendedInstallConfig") | .provisioning.diskSelector.match == "disk.transport == \"nvme\""' "${config}" >/dev/null
-  "${YQ_BIN}" -e 'select(.kind == "KubeNetworkConfig") | .nodeCIDRMaskSizeIPv6 == 120 and .podSubnets[1] == "fd00::/108"' "${config}" >/dev/null
+  DEFAULT_CIDR="$default_cidr" "${YQ_BIN}" -e 'select(.kind == "KubeNetworkConfig") | .nodeCIDRMaskSizeIPv6 == 120 and .podSubnets[1] == strenv(DEFAULT_CIDR) and (.podSubnets[1] | test("^[23][0-9a-f]{3}:.*::/108$"))' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeNodeConfig") | (.taints | length) == 0' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeProxyConfig") | .enabled == false' "${config}" >/dev/null
   "${YQ_BIN}" -e 'select(.kind == "KubeAPIServerConfig") | .extraArgs."audit-log-path" == "/var/log/audit/kube/audit.log" and .extraArgs."audit-log-maxbackup" == "3"' "${config}" >/dev/null

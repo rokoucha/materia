@@ -32,7 +32,7 @@ class API:
         self.available = 1
         self.replaces = "controller-abc"
         self.pool_cidrs = [str(CIDR)]
-        self.trusted = "fd00::/108,::ffff:10.244.0.0/112,10.244.0.0/16," + str(CIDR)
+        self.trusted = "::ffff:10.244.0.0/112,10.244.0.0/16," + str(CIDR)
         self.deployments = {
             name: {"metadata": {"generation": 2}, "spec": {"replicas": 1, "template": {
                 "metadata": {"annotations": {m.PREFIX + "proxy-trust": hashlib.sha256(self.trusted.encode()).hexdigest()}},
