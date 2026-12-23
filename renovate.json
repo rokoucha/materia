@@ -1,6 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":dependencyDashboard", "helpers:pinGitHubActionDigests"],
+  "timezone": "Asia/Tokyo",
   "minimumReleaseAge": "1 day",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "kubernetes": {
@@ -123,6 +124,12 @@
       "matchDatasources": ["helm"],
       "matchPackageNames": ["descheduler"],
       "allowedVersions": "<0.36.0"
+    },
+    {
+      "description": "bleeding-edge is rebuilt on every upstream master push. It is needed for pmacct 5ecb141, which v1.8.0 lacks; return to a release tag once one includes it.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["pmacct/sfacctd"],
+      "schedule": ["* * * * 1"]
     },
     {
       "matchManagers": ["github-actions"],
