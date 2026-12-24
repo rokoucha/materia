@@ -107,3 +107,9 @@ API が利用できれば `kubectl -n kube-system get cm pd-desired -o jsonpath=
 候補は差分確認用。ディレクトリごと適用しない。DNS 上流は現行ルーターへの問い合わせを各ノードから検証し、上流を LAN 内に限定する /128 直結経路を先に確認してから ResolverConfig を IPv4 フォールバック付きで順次反映する。委譲変更時は旧 DNS 宛ての問い合わせを残さない。CSR は実際のノード IP と生成された /128 の一致を確認する。
 
 Service と Cilium の変更には別の保守作業が必要。Kubernetes 1.37 では既存 ClusterIP の直接変更は拒否される。IPv4 を維持する場合も、副アドレス解除と再割り当ての間で IPAddress の解放を確認し、新 IP の parentRef と DNS 疎通を検証する。Talos 管理の kube-dns と kubelet の clusterDNS、既存 Pod の resolv.conf の移行を合わせて計画する。使用中の Cilium プールは上書きしない。
+
+CloudNativePG の標準 `postgresql-rw` も副アドレスの再割り当て対象。対象の 5 Namespace は `system/cloudnative-pg/resources/rw-dual-stack.yaml` に列挙している。Operator の生成する接続 URL と証明書を維持するため、Service の作成時だけ Admission Policy で `PreferDualStack` を補う。評価エラー時は作成を優先するため、再作成後にも以下を確認する。
+
+- 既存 Service は Namespace ごとに `kubectl -n "$ns" patch svc postgresql-rw --type=merge -p '{"spec":{"ipFamilyPolicy":"PreferDualStack"}}'` で更新する。
+- 元の IPv4 が先頭で IPv6 が追加されたこと、両方の EndpointSlice が同じ primary を指すこと、アプリからの接続と `pg_stat_activity.client_addr` を確認する。
+- 切り戻しは同じ更新で `SingleStack` に戻す。更新にはポリシーが介入しない。再作成時も IPv4 のみに戻す場合は先にポリシーの対象から外す。

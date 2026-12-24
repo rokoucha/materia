@@ -1,0 +1,50 @@
+# Keep CNPG's generated host, URI and certificate names. UPDATE stays unmodified
+# so operators can remove and reallocate the secondary IP during PD changes.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: cnpg-rw-dual-stack
+spec:
+  failurePolicy: Ignore
+  reinvocationPolicy: Never
+  matchConstraints:
+    resourceRules:
+      - operations: [CREATE]
+        apiGroups: [""]
+        apiVersions: [v1]
+        resources: [services]
+        resourceNames: [postgresql-rw]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [authentik, mastodon, miniflux, network-flows, sophie]
+    objectSelector:
+      matchLabels:
+        app.kubernetes.io/managed-by: cloudnative-pg
+        cnpg.io/cluster: postgresql
+  matchConditions:
+    - name: owned-by-cnpg
+      expression: >-
+        has(object.metadata.ownerReferences) &&
+        object.metadata.ownerReferences.exists(o,
+          o.apiVersion == "postgresql.cnpg.io/v1" && o.kind == "Cluster" &&
+          o.name == "postgresql" && has(o.controller) && o.controller)
+    - name: default-cluster-ip
+      expression: >-
+        object.metadata.name == "postgresql-rw" &&
+        object.spec.type == "ClusterIP" &&
+        (!has(object.spec.clusterIP) || object.spec.clusterIP != "None") &&
+        !has(object.spec.ipFamilies) && !has(object.spec.ipFamilyPolicy)
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{spec: Object.spec{ipFamilyPolicy: "PreferDualStack"}}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: cnpg-rw-dual-stack
+spec:
+  policyName: cnpg-rw-dual-stack
