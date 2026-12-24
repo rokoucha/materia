@@ -12,6 +12,7 @@ helmCharts:
     valuesFile: ./values.yaml
 
 resources:
+  - ./loki-ipv6.yaml
   - ./network-policy.yaml
 
 patches:

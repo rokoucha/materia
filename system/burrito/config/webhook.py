@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import socket
 import ssl
 import time
 import urllib.request
@@ -80,7 +81,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+class DualStackServer(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        super().server_bind()
+
+
 if __name__ == "__main__":
     if not os.environ["WEBHOOK_SECRET"]:
         raise SystemExit("WEBHOOK_SECRET is empty")
-    ThreadingHTTPServer(("", 8080), Handler).serve_forever()
+    DualStackServer(("::", 8080), Handler).serve_forever()
