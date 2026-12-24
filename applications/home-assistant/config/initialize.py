@@ -30,6 +30,27 @@ if not (config / ".storage/http").exists():
         "data": {"stable": stable, "pending": None, "yaml_migration_done": True},
     }))
 
+# Keep UI settings intact while enabling the HAProxy Pod network on upgrades.
+http = config / ".storage/http"
+marker = config / ".storage/materia-proxy-v6"
+if not marker.exists():
+    store = json.loads(http.read_text())
+    changed = False
+    for key in ("stable", "pending"):
+        settings = store["data"].get(key)
+        if not settings or not settings.get("use_x_forwarded_for"):
+            continue
+        proxies = settings["trusted_proxies"]
+        network = "240b:10:3f6d:1403:1000::/108"
+        if "10.244.0.0/16" in proxies and network not in proxies:
+            proxies.append(network)
+            changed = True
+    if changed:
+        tmp = http.with_suffix(".tmp")
+        tmp.write_text(json.dumps(store))
+        tmp.replace(http)
+    marker.touch()
+
 version = "v1.2.1"
 digest = "e5badaaacaa63cfd6fe733924a05e76d75058836190398598fb24de57cd47ccd"
 component = config / "custom_components/auth_oidc"

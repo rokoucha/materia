@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: prometheus
 
 resources:
+  - ./prometheus-otlp.yaml
   - ./network-policy.yaml
   - ./resources/prometheus-persistent-volume-claim.yaml
   - ./resources/prometheus.yaml

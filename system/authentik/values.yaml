@@ -31,6 +31,9 @@ authentik:
     secretName: authentik
 
 server:
+  env:
+    - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
+      value: '["127.0.0.0/8","10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","fe80::/10","::1/128","240b:10:3f6d:1403:1000::/108"]'
   containerSecurityContext:
     allowPrivilegeEscalation: false
     capabilities:
