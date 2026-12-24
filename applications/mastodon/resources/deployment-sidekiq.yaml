@@ -35,7 +35,7 @@ spec:
           command: ["bundle", "exec", "sidekiq"]
           resources:
             requests:
-              cpu: 500m
+              cpu: 100m
               memory: 640Mi
             limits:
               memory: 1Gi

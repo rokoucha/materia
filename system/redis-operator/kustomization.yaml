@@ -24,6 +24,10 @@ helmCharts:
           drop: [ALL]
       featureGates:
         GenerateConfigInInitContainer: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
 
 resources:
   - ./resources/network-policy.yaml
