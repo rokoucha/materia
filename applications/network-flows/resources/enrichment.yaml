@@ -25,6 +25,8 @@ spec:
         - name: enrichment
           image: ghcr.io/rokoucha/materia/network-flow-enrichment:20261021.1
           env:
+            - name: LOCAL_DNS
+              value: replaced-by-kustomize
             - name: PGHOST
               value: postgresql-rw
             - name: PGDATABASE

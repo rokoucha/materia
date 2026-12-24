@@ -86,6 +86,10 @@ lokiCanary:
   enabled: false
 
 gateway:
+  nginxConfig:
+    # SingleBinary ignores customReadUrl and customWriteUrl.
+    file: |
+      {{- include "loki.nginxFile" . | replace "://loki.loki.svc." "://loki-ipv6.loki.svc." -}}
   podSecurityContext:
     seccompProfile:
       type: RuntimeDefault

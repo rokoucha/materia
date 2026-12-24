@@ -18,3 +18,18 @@ configMapGenerator:
   - name: schema
     files:
       - config/schema.sql
+
+replacements:
+  - source:
+      kind: CiliumNetworkPolicy
+      name: enrichment
+      fieldPath: spec.egress.1.toCIDR.0
+      options:
+        delimiter: /
+        index: 0
+    targets:
+      - select:
+          kind: Deployment
+          name: enrichment
+        fieldPaths:
+          - spec.template.spec.containers.[name=enrichment].env.[name=LOCAL_DNS].value

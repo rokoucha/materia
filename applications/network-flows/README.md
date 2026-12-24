@@ -40,7 +40,7 @@ keep its version tag in the workflow and Deployment aligned when changing it.
 It uses eight DNS workers, two-second lookup deadlines and at most 500 uncached
 addresses per refresh, prioritizing recent traffic. PTR successes are cached for
 5 minutes to 24 hours, missing records for one hour. Local DHCP DNS uses only
-chlorine's existing DNS listener at `172.16.2.1`; public PTR uses cluster DNS.
+chlorine's GUA (Kustomize derives LOCAL_DNS from the DNS policy /128); public PTR uses cluster DNS.
 Cached addresses and inactive device metadata are pruned after seven days.
 Enrichment failure does not stop flow ingestion. Service labels are protocol/port, not application identification.
 Internal IPv4, non-global IPv6 and destinations in the device's delegated /56
