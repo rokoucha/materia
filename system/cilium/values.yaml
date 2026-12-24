@@ -51,7 +51,7 @@ cgroup:
   hostRoot: /sys/fs/cgroup
 resources:
   requests:
-    cpu: 150m
+    cpu: 300m
     memory: 768Mi
   limits:
     memory: 1Gi
