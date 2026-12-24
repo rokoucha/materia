@@ -130,7 +130,7 @@ spec:
             min_size: 65536
             max_size: 524288
             flush_timeout: 1s
-        metrics_endpoint: http://prometheus-operated.prometheus.svc.materia-cluster.ggrel.net:9090/api/v1/otlp/v1/metrics
+        metrics_endpoint: http://prometheus-otlp.prometheus.svc.materia-cluster.ggrel.net:9090/api/v1/otlp/v1/metrics
       otlp_http/loki:
         timeout: 5s
         retry_on_failure:

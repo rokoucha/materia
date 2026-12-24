@@ -14,3 +14,12 @@ helmCharts:
     repo: https://helm.cilium.io
     includeCRDs: true
     valuesFile: ./values.yaml
+
+patches:
+  - target:
+      kind: Service
+      name: "hubble-ui"
+    patch: |-
+      - op: add
+        path: /spec/ipFamilyPolicy
+        value: PreferDualStack

@@ -6,6 +6,7 @@ metadata:
     # Core counts credential-free OAuth discovery as a failed login (#186574).
     backend.materia.ggrel.net/mcp-anonymous-challenge: "true"
 spec:
+  ipFamilyPolicy: PreferDualStack
   selector:
     app: default
   ports:

@@ -34,3 +34,12 @@ configMapGenerator:
       - blueprints/home-assistant.yaml
     options:
       disableNameSuffixHash: true
+
+patches:
+  - target:
+      kind: Service
+      name: "authentik-server"
+    patch: |-
+      - op: add
+        path: /spec/ipFamilyPolicy
+        value: PreferDualStack

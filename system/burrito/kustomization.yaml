@@ -69,3 +69,10 @@ patches:
       kind: RoleBinding
       metadata:
         name: burrito-server-secret-access
+  - target:
+      kind: Service
+      name: "burrito-server|burrito-webhook"
+    patch: |-
+      - op: add
+        path: /spec/ipFamilyPolicy
+        value: PreferDualStack
