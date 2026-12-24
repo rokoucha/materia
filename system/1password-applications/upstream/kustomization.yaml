@@ -32,3 +32,9 @@ helmCharts:
         create: false
       clusterRoleBinding:
         name: onepassword-applications-operator
+    connect:
+      api:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi

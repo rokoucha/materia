@@ -17,7 +17,7 @@ tempo:
   resources:
     requests:
       cpu: 100m
-      memory: 2Gi
+      memory: 1280Mi
     limits:
       memory: 4Gi
   storage:

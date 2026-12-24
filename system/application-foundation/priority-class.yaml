@@ -1,0 +1,10 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+
+metadata:
+  name: background
+
+description: Queue-backed work that waits while a node is drained or lost.
+globalDefault: false
+preemptionPolicy: Never
+value: -5

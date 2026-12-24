@@ -18,3 +18,8 @@ helmCharts:
         name: onepassword-token-system
     connect:
       credentialsName: op-credentials-system
+      api:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
