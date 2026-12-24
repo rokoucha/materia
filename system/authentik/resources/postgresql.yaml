@@ -15,6 +15,10 @@ spec:
   bootstrap:
     initdb:
       database: authentik
+  resources:
+    requests:
+      cpu: 50m
+      memory: 320Mi
   storage:
     storageClass: truenas-nvmeof
     size: 5Gi

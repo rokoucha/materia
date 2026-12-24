@@ -15,6 +15,10 @@ spec:
   bootstrap:
     initdb:
       database: miniflux
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
   storage:
     storageClass: truenas-nvmeof
     size: 5Gi

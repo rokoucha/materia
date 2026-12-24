@@ -19,6 +19,10 @@ spec:
   bootstrap:
     initdb:
       database: mastodon
+  resources:
+    requests:
+      cpu: 50m
+      memory: 320Mi
   storage:
     storageClass: truenas-nvmeof
     size: 10Gi
