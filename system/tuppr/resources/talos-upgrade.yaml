@@ -4,7 +4,7 @@ metadata:
   name: talos
 spec:
   talos:
-    version: v1.14.9
+    version: v1.15.0
   parallelism: 1
   policy:
     debug: false
