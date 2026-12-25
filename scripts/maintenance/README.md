@@ -99,6 +99,12 @@ target together with `topf.yaml`. Merging the PR starts the rollout. Check the
 live schematic and Secure Boot installer for each selected node and keep a
 fresh etcd snapshot outside the cluster before merging.
 
+Wait for the Talos installer workflow's `prebuild` job before merging a Talos
+version PR. It requests the Secure Boot installer index for each distinct
+schematic in `topf.yaml` so Image Factory can build it before tuppr starts.
+It checks for linux/amd64 but does not download layers or test node connectivity.
+Keep tuppr's pre-pull enabled to check those before draining any node.
+
 Before the first real update, reconcile any stale installer image stored in
 the machine config with the running schematic. Read the running schematic
 from Talos extension status and compare it with `topf schematic-ids`. Change
