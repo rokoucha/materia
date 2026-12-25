@@ -1,0 +1,39 @@
+name: Talos installer
+on:
+  pull_request:
+    paths:
+      - system/tuppr/resources/talos-upgrade.yaml
+      - .github/workflows/talos-installer.yaml
+permissions:
+  contents: read
+jobs:
+  prebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install topf
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/postfinance/topf/releases/download/v0.7.0/topf_linux_amd64.tar.gz -o topf.tar.gz
+          echo 'ddfd8cced5c6298b1bbd2bfb26e41ead474fbec0b8ba1624515df2cff8326f7d  topf.tar.gz' | sha256sum -c -
+          tar -xzf topf.tar.gz topf
+      - name: Build Secure Boot installers before tuppr starts
+        shell: bash
+        run: |
+          set -u
+          version=$(yq -er '.spec.talos.version' system/tuppr/resources/talos-upgrade.yaml)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          ids=$("$RUNNER_TEMP/topf" schematic-ids --submit-to-factory=false | sort -u)
+          while IFS= read -r id; do
+            [[ "$id" =~ ^[0-9a-f]{64}$ ]]
+            url="https://factory.talos.dev/v2/metal-installer-secureboot/$id/manifests/$version"
+            echo "Checking $url"
+            # A cold build can outlast tuppr's 90-second idle timeout.
+            curl -fsSL --max-time 240 --retry 2 --retry-max-time 300 \
+              -H 'Accept: application/vnd.oci.image.index.v1+json' \
+              -o "$RUNNER_TEMP/index.json" "$url"
+            jq -e 'any(.manifests[]; .platform.os == "linux" and .platform.architecture == "amd64")' "$RUNNER_TEMP/index.json"
+          done <<< "$ids"
