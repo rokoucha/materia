@@ -30,12 +30,8 @@ class UpgradeTests(unittest.TestCase):
         def command(args, **kwargs):
             calls.append(args)
             return ""
-        gate_calls = 0
-        def wait(*args):
-            nonlocal gate_calls
-            gate_calls += 1
-            # baseline nodes/workloads, two CSI gates, runner idle, post-upgrade nodes
-            if gate_calls == 6:
+        def wait(check, label, timeout):
+            if label == "all nodes" and any("upgrade" in args for args in calls):
                 raise RuntimeError("node did not recover")
         with patch.object(u, "run", side_effect=command), patch.object(u, "wait_for", side_effect=wait), patch.object(u, "kube", return_value={"status":{"nodeInfo":{"osImage":"Talos (v1.14.5)"}}}):
             with self.assertRaises(RuntimeError):
