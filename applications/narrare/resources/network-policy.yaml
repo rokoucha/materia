@@ -69,3 +69,11 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # OAuth クライアントの登録情報 (CIMD)
+    - toFQDNs:
+        - matchName: chatgpt.com
+        - matchName: claude.ai
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
