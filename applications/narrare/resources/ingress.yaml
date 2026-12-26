@@ -11,9 +11,9 @@ spec:
   tls:
     - secretName: tls
       hosts:
-        - narrare.ggrel.net
+        - n.rokoucha.net
   rules:
-    - host: narrare.ggrel.net
+    - host: n.rokoucha.net
       http:
         paths:
           - path: /
