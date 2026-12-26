@@ -1,0 +1,73 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: narrare
+spec:
+  podSelector:
+    matchLabels:
+      app: narrare
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: haproxy-controller
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: haproxy-ingress
+              app.kubernetes.io/name: kubernetes-ingress
+      ports:
+        - port: 3000
+          protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: narrare-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app: narrare
+  enableDefaultDeny:
+    ingress: false
+    egress: true
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: '*'
+    # auth.ggrel.net。LAN の中では HAProxy の Pod に直接つながる
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: haproxy-controller
+            k8s:app.kubernetes.io/instance: haproxy-ingress
+            k8s:app.kubernetes.io/name: kubernetes-ingress
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: auth.ggrel.net
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # ChatGPT への通知 (MCP Events の webhook)
+    - toFQDNs:
+        - matchName: chatgpt.com
+        - matchPattern: '*.chatgpt.com'
+        - matchPattern: '*.openai.com'
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

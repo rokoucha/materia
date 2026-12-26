@@ -77,3 +77,4 @@ blueprints:
   configMaps:
     - burrito-blueprint
     - home-assistant-blueprint
+    - narrare-blueprint

@@ -34,6 +34,11 @@ configMapGenerator:
       - blueprints/home-assistant.yaml
     options:
       disableNameSuffixHash: true
+  - name: narrare-blueprint
+    files:
+      - blueprints/narrare.yaml
+    options:
+      disableNameSuffixHash: true
 
 patches:
   - target:

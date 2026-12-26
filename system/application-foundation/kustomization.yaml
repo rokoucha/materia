@@ -12,6 +12,7 @@ resources:
 - "./miniflux"
 - "./miniflux-mcp-server"
 - "./mirakurun"
+- "./narrare"
 - "./network-flows"
 - "./nginx"
 - "./otel-external"

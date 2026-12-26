@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: narrare
+
+resources:
+  - ./resources/ghcr-credentials.yaml
+  - ./resources/deployment.yaml
+  - ./resources/ingress.yaml
+  - ./resources/network-policy.yaml
+  - ./resources/secrets.yaml
+  - ./resources/service.yaml
+  - ./resources/tls.yaml
+  - ./resources/persistent-volume-claim.yaml
+
+configMapGenerator:
+  - name: config
+    literals:
+      - NODE_OPTIONS=--dns-result-order=ipv6first
+      - ISSUER=https://narrare.ggrel.net
+      - DATABASE_PATH=/data/relay.sqlite
+      - OIDC_ISSUER=https://auth.ggrel.net/application/o/narrare/
+      - OIDC_CLIENT_ID=narrare

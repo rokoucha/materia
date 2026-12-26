@@ -23,6 +23,7 @@ helmCharts:
       - miniflux
       - miniflux-mcp-server
       - mirakurun
+      - narrare
       - network-flows
       - otel-external
       - sophie
