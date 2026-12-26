@@ -32,6 +32,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: mirakurun
       server: https://kubernetes.default.svc
+    - namespace: narrare
+      server: https://kubernetes.default.svc
     - namespace: network-flows
       server: https://kubernetes.default.svc
     - namespace: nginx

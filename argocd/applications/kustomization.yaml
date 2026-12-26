@@ -13,6 +13,7 @@ resources:
   - ./miniflux.yaml
   - ./miniflux-mcp-server.yaml
   - ./mirakurun.yaml
+  - ./narrare.yaml
   - ./network-flows.yaml
   - ./nginx.yaml
   - ./otel-external.yaml
