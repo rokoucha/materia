@@ -99,10 +99,6 @@ def ready_workloads(final=False):
     for kind in ("deployments", "statefulsets", "daemonsets"):
         for item in kube("get", kind, "-A")["items"]:
             meta, spec, status = item["metadata"], item["spec"], item.get("status", {})
-            # Low-priority CI may be preempted while another node is drained.
-            # Require its recovery at the final gate, not between nodes.
-            if not final and meta["namespace"] == "actions-runner":
-                continue
             desired = status.get("desiredNumberScheduled", 0) if kind == "daemonsets" else spec.get("replicas", 1)
             ready = status.get("numberReady", 0) if kind == "daemonsets" else status.get("readyReplicas", 0)
             updated = status.get("updatedNumberScheduled", 0) if kind == "daemonsets" else status.get("updatedReplicas", 0)
@@ -113,14 +109,6 @@ def ready_workloads(final=False):
             if p["status"].get("phase") not in ("Succeeded", "Failed") and not pod_ready(p):
                 bad.append(f"{p['metadata']['namespace']}/{p['metadata']['name']}")
     return ", ".join(sorted(set(bad)))
-
-
-def runner_idle():
-    runners = json.loads(run(["gh", "api", "repos/rokoucha/sophie/actions/runners"]))["runners"]
-    matching = [r for r in runners if r["name"] == "materia-lithium"]
-    if len(matching) != 1:
-        return "expected one materia-lithium runner registration"
-    return ", ".join(r["name"] for r in matching if r["busy"])
 
 
 def target_version(node, target):
@@ -184,7 +172,6 @@ def execute(plan, directory, timeout, drain_timeout=None):
             continue
         # Recheck quorum/health immediately before each destructive operation.
         run(talos(node, "health", "--wait-timeout", "5m"), timeout=320, capture=False)
-        wait_for(runner_idle, "GitHub runner idle", timeout)
         log(f"{node}: upgrade start")
         run(talos(node, "upgrade", "--image", image, "--progress", "plain",
                   *drain_args), timeout=1900, capture=False)
@@ -198,7 +185,7 @@ def execute(plan, directory, timeout, drain_timeout=None):
             subprocess.run([os.environ.get("KUBECTL_BIN", "kubectl"), "get", "secrets", "-A", "-o", "json"],
                            check=True, timeout=60, stdout=sink)
         log(f"{node}: upgrade verified")
-    wait_for(lambda: ready_workloads(final=True), "final workloads including CI", timeout)
+    wait_for(lambda: ready_workloads(final=True), "final workloads and active Pods", timeout)
     log("maintenance complete")
 
 

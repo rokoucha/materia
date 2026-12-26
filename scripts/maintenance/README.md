@@ -4,7 +4,7 @@
 TOPF tooling, then checks every live SecureBoot schematic. It pre-pulls each
 node's exact installer into the `system` containerd namespace concurrently.
 `--prefetch-only` stops there. `--execute` saves a private etcd snapshot, upgrades
-one node at a time (waiting for the GitHub runner to be idle before each drain) and stops on any failed command or readiness gate. Nodes
+one node at a time and stops on any failed command or readiness gate. Nodes
 already running the target version and schematic are skipped. For an intentional
 schematic change, pass `--allow-schematic-change`. Use `--drain-timeout` to extend
 the wait when workloads have long termination grace periods. Set it within
@@ -26,12 +26,10 @@ A failed run requires investigation; do not bypass drain or health checks.
 
 Between nodes, require all nodes Ready/schedulable, Talos health (including etcd),
 target CSI registration/Pod readiness, CNPG instances, and Deployments/StatefulSets/DaemonSets
-ready. Low-priority Actions runners can be preempted during maintenance and are
-excluded only from intermediate workload gates. The final gate requires them and
-all active Pods; historical completed/failed Job Pods do not block it. API Secret
+ready. The final gate also requires all active Pods; historical completed/failed Job Pods do not block it. API Secret
 reads verify decryption without printing values. Installer prefetch is parallel;
 installation and reboot are never parallel. This procedure requires Python 3,
-`kubectl`, `talosctl`, GitHub CLI (`gh`, runner read permission), and the TOPF generation dependencies documented in README.
+`kubectl`, `talosctl`, and the TOPF generation dependencies documented in README.
 
 CNPG single-instance Clusters use `smartShutdownTimeout: 30`: active connections
 have thirty seconds to finish before fast shutdown rolls back open transactions.
@@ -39,25 +37,7 @@ The default 1800-second `stopDelay` remains for clean shutdown and WAL work.
 This does not make a single-instance database highly available. Sophie's Cluster
 is managed in the Sophie repository.
 
-# Actions runner CSI storage
-
-The runner uses runner-state-group and pnpm-store-group on truenas-nvmeof
-(NVMe/TCP, ext4). With fsGroup 123 and OnRootMismatch, roots remain 0:123 / 2770
-without repeating the recursive ownership repair. On 2026-12-02 both volumes
-were copied from beryllium-nfs-group and verified (contents, modes, owners);
-the old Synology PVs have since been reclaimed.
-
-The 2026-11-14 migration verified copied file contents, modes and symbolic links.
-Two concurrent remount checks started in 5 and 10 seconds, with unchanged stable
-file ctime/inode and CSI chmod skipped. The production runner became Ready in
-5 seconds and resumed queued CI. These are Pod remount measurements; total time
-for a subsequent Talos version upgrade still needs measurement.
-
-The obsolete claim definitions and one-time copy Job have been removed after
-acceptance. Backend reclamation is a separate operational step: confirm each
-PV and NAS share is gone rather than assuming a Git merge reclaimed storage.
-A future storage migration needs a new plan; the removed claims are not a
-rollback target. The default StorageClass and other applications are unchanged.
+# Retiring unused storage
 
 Keep PV protection finalizers intact. For retiring unused storage, remove Git
 references first, confirm no consumers or VolumeAttachments, then use normal
