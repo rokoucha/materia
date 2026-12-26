@@ -64,9 +64,7 @@ spec:
               protocol: TCP
     # ChatGPT への通知 (MCP Events の webhook)
     - toFQDNs:
-        - matchName: chatgpt.com
-        - matchPattern: '*.chatgpt.com'
-        - matchPattern: '*.openai.com'
+        - matchName: connectors.api.openai.com
       toPorts:
         - ports:
             - port: "443"
