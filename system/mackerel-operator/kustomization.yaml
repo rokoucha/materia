@@ -52,4 +52,4 @@ patches:
 
 images:
   - name: ghcr.io/slashnephy/mackerel-operator
-    digest: sha256:ada59f75b0515467a8ca6076f070228a917ee4cd09c9ba1ac185db36a9d424d0
+    digest: sha256:ee2b39d864dd9a6f60546f5016d2c2d6fdf062c4a23fbe8530f146c9d2802e72
