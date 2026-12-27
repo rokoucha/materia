@@ -41,13 +41,14 @@ spec:
           - https://31d056274f42b14c7de1b0c3414fc104dd873b0c.extensions.allizom.org/
         pkce: required
         refreshToken: true
-      # ChatGPT
-      - clientID: sophie-mcp
+      # ChatGPT（CIMD）。emailも必ず要求してくる
+      - clientID: https://chatgpt.com/oauth/client.json
         clientType: public
-        redirectURIs: [https://chatgpt.com/connector/oauth/a2_3FHuj3Iei]
+        redirectURIs: [https://chatgpt.com/connector_platform_oauth_redirect]
+        resource: https://s.rokoucha.net/api/mcp # ほかのMCPサーバーへトークンを渡さない
         pkce: required
         refreshToken: true
-        scopes: [sophie:read, sophie:suggest]
+        scopes: [email, sophie:read, sophie:suggest]
     scopes:
       - name: sophie:read
         claims:
