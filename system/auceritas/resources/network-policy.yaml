@@ -1,11 +1,11 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: idp
+  name: auceritas
 spec:
   podSelector:
     matchLabels:
-      app: idp
+      app: auceritas
   policyTypes:
     - Ingress
   ingress:
@@ -35,11 +35,11 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: idp-egress
+  name: auceritas-egress
 spec:
   endpointSelector:
     matchLabels:
-      k8s:app: idp
+      k8s:app: auceritas
   enableDefaultDeny:
     ingress: false
     egress: true

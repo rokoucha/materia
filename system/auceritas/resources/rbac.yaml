@@ -1,31 +1,31 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: idp
+  name: auceritas
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: idp
+  name: auceritas
 rules:
   - apiGroups: [""]
     resources: [secrets]
     verbs: [get, list, watch]
-  - apiGroups: [idp.rokoucha.net]
+  - apiGroups: [auceritas.rokoucha.net]
     resources: [users, agents, applications]
     verbs: [get, list, watch]
-  - apiGroups: [idp.rokoucha.net]
+  - apiGroups: [auceritas.rokoucha.net]
     resources: [users/status, agents/status, applications/status]
     verbs: [update]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: idp
+  name: auceritas
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: idp
+  name: auceritas
 subjects:
   - kind: ServiceAccount
-    name: idp
+    name: auceritas

@@ -1,4 +1,4 @@
-apiVersion: idp.rokoucha.net/v1alpha1
+apiVersion: auceritas.rokoucha.net/v1alpha1
 kind: Application
 metadata:
   name: narrare
