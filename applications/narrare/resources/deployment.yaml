@@ -21,7 +21,7 @@ spec:
         - name: ghcr-credentials
       containers:
         - name: narrare
-          image: ghcr.io/rokoucha/narrare:20261226.223237
+          image: ghcr.io/rokoucha/narrare:20261227.174103
           envFrom:
             - configMapRef:
                 name: config
