@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: idp
+  annotations:
+    operator.1password.io/auto-restart: "false"
+
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: idp
+  template:
+    metadata:
+      labels:
+        app: idp
+    spec:
+      serviceAccountName: idp
+      imagePullSecrets:
+        - name: ghcr-credentials
+      containers:
+        - name: idp
+          image: ghcr.io/rokoucha/auceritas:20261227.174941
+          env:
+            - name: IDP_ISSUER
+              value: https://i.rokoucha.net
+            - name: IDP_LISTEN
+              value: :8080
+            - name: IDP_METRICS
+              value: :9090
+            - name: IDP_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: IDP_DB
+              value: /data/idp.db
+            - name: IDP_TRUST_PROXY
+              value: "true"
+            - name: IDP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: idp
+                  key: IDP_SECRET
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 9090
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          # CRを読み終えるまで通らない
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      securityContext:
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data

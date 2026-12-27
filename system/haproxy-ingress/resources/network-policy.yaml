@@ -103,6 +103,14 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: idp
+            k8s:app: idp
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: grafana
             k8s:app.kubernetes.io/instance: grafana
             k8s:app.kubernetes.io/name: grafana

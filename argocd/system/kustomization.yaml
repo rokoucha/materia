@@ -21,6 +21,7 @@ resources:
   - ./external-dns.yaml
   - ./gpu-device-plugins.yaml
   - ./haproxy-ingress.yaml
+  - ./idp.yaml
   - ./kubelet-csr-approver.yaml
   - ./mackerel-operator.yaml
   - ./metrics-server.yaml

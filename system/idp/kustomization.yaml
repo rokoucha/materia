@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: idp
+
+resources:
+  - ./resources/crds.yaml
+  - ./resources/namespace.yaml
+  - ./resources/rbac.yaml
+  - ./resources/ghcr-credentials.yaml
+  - ./resources/secrets.yaml
+  - ./resources/tls.yaml
+  - ./resources/persistent-volume-claim.yaml
+  - ./resources/deployment.yaml
+  - ./resources/service.yaml
+  - ./resources/ingress.yaml
+  - ./resources/network-policy.yaml
+  - ./resources/monitor.yaml
+  - ./config/users.yaml
+  - ./config/applications.yaml
