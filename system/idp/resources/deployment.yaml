@@ -23,7 +23,7 @@ spec:
         - name: ghcr-credentials
       containers:
         - name: idp
-          image: ghcr.io/rokoucha/auceritas:20261227.174941
+          image: ghcr.io/rokoucha/auceritas:20261227.180920
           env:
             - name: IDP_ISSUER
               value: https://i.rokoucha.net
