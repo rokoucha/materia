@@ -13,3 +13,52 @@ spec:
         clientType: public
         redirectURIs: [https://n.rokoucha.net/login/callback]
         pkce: required
+---
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: sophie
+spec:
+  displayName: Sophie
+  launchURL: https://s.rokoucha.net
+  access:
+    groups: [sophie-standard, sophie-restricted]
+  oidc:
+    clients:
+      - clientID: sophie
+        clientType: public
+        redirectURIs: [https://s.rokoucha.net/api/auth/oidc/callback]
+        pkce: required
+      # CLI、Appleアプリ、ブラウザ拡張（Chrome、Safari、Firefox）
+      - clientID: sophie-app
+        clientType: public
+        redirectURIs:
+          - http://127.0.0.1/callback
+          - com.rokoucha.sophie://oauth/callback
+          - https://ockgfdaokaodpfcpfdoffbidoejpmikc.chromiumapp.org/
+          - https://s.rokoucha.net/api/auth/extension-callback
+          - https://31d056274f42b14c7de1b0c3414fc104dd873b0c.extensions.allizom.org/
+        pkce: required
+        refreshToken: true
+      # ChatGPT
+      - clientID: sophie-mcp
+        clientType: public
+        redirectURIs: [https://chatgpt.com/connector/oauth/a2_3FHuj3Iei]
+        pkce: required
+        refreshToken: true
+        scopes: [sophie:read, sophie:suggest]
+    scopes:
+      - name: sophie:read
+        claims:
+          - groups: [sophie-restricted]
+            set: { sophie_access: restricted }
+          - groups: [sophie-standard]
+            set: { sophie_access: standard }
+      - name: sophie:inventory
+        groups: [sophie-inventory]
+      - name: sophie:suggest
+        groups: [sophie-standard]
+      - name: sophie:write
+        groups: [sophie-standard]
+      - name: sophie:admin
+        groups: [sophie-standard]

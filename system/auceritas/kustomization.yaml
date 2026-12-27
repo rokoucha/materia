@@ -17,4 +17,5 @@ resources:
   - ./resources/network-policy.yaml
   - ./resources/monitor.yaml
   - ./config/users.yaml
+  - ./config/agents.yaml
   - ./config/applications.yaml

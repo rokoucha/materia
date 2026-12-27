@@ -6,4 +6,4 @@ spec:
   # ランダムな値。後から変えられない
   subject: a975def7-3ab5-4b48-a1d6-e4255ce1cbdc
   displayName: Rokoucha
-  groups: [admins]
+  groups: [admins, sophie-standard]

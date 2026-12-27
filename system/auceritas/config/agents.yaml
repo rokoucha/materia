@@ -1,0 +1,24 @@
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Agent
+# ブラウザで本番の画面を確かめる
+metadata:
+  name: sophie-ai-dev
+spec:
+  # ランダムな値。後から変えられない
+  subject: 5dcf3b52-947e-4073-b864-c96231a54aaf
+  owner: rokoucha
+  groups: [sophie-restricted, sophie-inventory]
+  auth:
+    approval: true
+---
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Agent
+# CLIで調べて運用する。人と同じ権限を、別の名義で持つ
+metadata:
+  name: sophie-ai-cli
+spec:
+  subject: 1fe2a770-8991-4487-a4c0-22335a5b63a3
+  owner: rokoucha
+  groups: [sophie-standard]
+  auth:
+    approval: true
