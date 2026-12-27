@@ -103,8 +103,8 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: idp
-            k8s:app: idp
+            k8s:io.kubernetes.pod.namespace: auceritas
+            k8s:app: auceritas
       toPorts:
         - ports:
             - port: "8080"

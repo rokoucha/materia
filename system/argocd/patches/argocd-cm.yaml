@@ -31,7 +31,7 @@ data:
         hs.status = "Healthy"
         hs.message = "Probably just fine"
         return hs
-    idp.rokoucha.net/*:
+    auceritas.rokoucha.net/*:
       health.lua: |
         hs = { status = "Progressing", message = "" }
         if obj.status ~= nil and obj.status.conditions ~= nil then

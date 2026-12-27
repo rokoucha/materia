@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: idp
+  name: auceritas
   annotations:
     operator.1password.io/auto-restart: "false"
 
@@ -12,38 +12,38 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: idp
+      app: auceritas
   template:
     metadata:
       labels:
-        app: idp
+        app: auceritas
     spec:
-      serviceAccountName: idp
+      serviceAccountName: auceritas
       imagePullSecrets:
         - name: ghcr-credentials
       containers:
-        - name: idp
-          image: ghcr.io/rokoucha/auceritas:20261227.180920
+        - name: auceritas
+          image: ghcr.io/rokoucha/auceritas:20261227.190325
           env:
-            - name: IDP_ISSUER
+            - name: AUCERITAS_ISSUER
               value: https://i.rokoucha.net
-            - name: IDP_LISTEN
+            - name: AUCERITAS_LISTEN
               value: :8080
-            - name: IDP_METRICS
+            - name: AUCERITAS_METRICS
               value: :9090
-            - name: IDP_NAMESPACE
+            - name: AUCERITAS_NAMESPACE
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
-            - name: IDP_DB
-              value: /data/idp.db
-            - name: IDP_TRUST_PROXY
+            - name: AUCERITAS_DB
+              value: /data/auceritas.db
+            - name: AUCERITAS_TRUST_PROXY
               value: "true"
-            - name: IDP_SECRET
+            - name: AUCERITAS_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: idp
-                  key: IDP_SECRET
+                  name: auceritas
+                  key: AUCERITAS_SECRET
           ports:
             - name: http
               containerPort: 8080

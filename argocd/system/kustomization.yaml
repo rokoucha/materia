@@ -9,6 +9,7 @@ resources:
   - ./1password-connect.yaml
   - ./1password-applications.yaml
   - ./argocd.yaml
+  - ./auceritas.yaml
   - ./authentik.yaml
   - ./burrito.yaml
   - ./cert-manager.yaml
@@ -21,7 +22,6 @@ resources:
   - ./external-dns.yaml
   - ./gpu-device-plugins.yaml
   - ./haproxy-ingress.yaml
-  - ./idp.yaml
   - ./kubelet-csr-approver.yaml
   - ./mackerel-operator.yaml
   - ./metrics-server.yaml

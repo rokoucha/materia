@@ -2,12 +2,12 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 
 metadata:
-  name: idp
+  name: auceritas
 
 spec:
   selector:
     matchLabels:
-      app: idp
+      app: auceritas
   podMetricsEndpoints:
     - port: metrics
       path: /metrics
@@ -15,4 +15,4 @@ spec:
       scrapeTimeout: 10s
       relabelings:
         - targetLabel: job
-          replacement: idp
+          replacement: auceritas

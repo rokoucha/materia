@@ -6,7 +6,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
   finalizers:
     - resources-finalizer.argocd.argoproj.io
-  name: idp
+  name: auceritas
 
 spec:
   destination:
@@ -27,7 +27,7 @@ spec:
       name: tls
   project: system
   source:
-    path: system/idp
+    path: system/auceritas
     repoURL: https://github.com/rokoucha/materia.git
     targetRevision: HEAD
   syncPolicy:
