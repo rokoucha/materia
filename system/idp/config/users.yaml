@@ -1,0 +1,9 @@
+apiVersion: idp.rokoucha.net/v1alpha1
+kind: User
+metadata:
+  name: rokoucha
+spec:
+  # 今のAuthentikのsubを入れる。後から変えられない。入れるまで、このUserは止まったままになる
+  subject: ""
+  displayName: Rokoucha
+  groups: [admins]

@@ -399,6 +399,14 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: idp
+            k8s:app: idp
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: cert-manager
             k8s:app.kubernetes.io/component: cainjector
             k8s:app.kubernetes.io/instance: cert-manager
