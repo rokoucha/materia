@@ -3,7 +3,7 @@ kind: User
 metadata:
   name: rokoucha
 spec:
-  # 今のAuthentikのsubを入れる。後から変えられない。入れるまで、このUserは止まったままになる
-  subject: ""
+  # ランダムな値。後から変えられない
+  subject: a975def7-3ab5-4b48-a1d6-e4255ce1cbdc
   displayName: Rokoucha
   groups: [admins]
