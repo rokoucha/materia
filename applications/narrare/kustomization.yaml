@@ -19,5 +19,5 @@ configMapGenerator:
       - NODE_OPTIONS=--dns-result-order=ipv6first
       - ISSUER=https://n.rokoucha.net
       - DATABASE_PATH=/data/relay.sqlite
-      - OIDC_ISSUER=https://auth.ggrel.net/application/o/narrare/
+      - OIDC_ISSUER=https://i.rokoucha.net
       - OIDC_CLIENT_ID=narrare
