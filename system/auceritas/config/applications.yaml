@@ -21,6 +21,7 @@ metadata:
 spec:
   displayName: Sophie
   launchURL: https://s.rokoucha.net
+  iconURL: https://s.rokoucha.net/apple-icon.png
   access:
     groups: [sophie-standard, sophie-restricted]
   oidc:
