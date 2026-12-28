@@ -72,6 +72,7 @@ metadata:
 spec:
   displayName: Mahiron
   launchURL: https://mahiron.ggrel.net
+  iconURL: https://raw.githubusercontent.com/rokoucha/mahiron/64814d58c7291501eca0d172a8b904e0903a7fa7/web/src/assets/brand/icon.svg
   access:
     groups: [admins, dtv]
   forwardAuth:
@@ -84,6 +85,7 @@ metadata:
 spec:
   displayName: Mirakurun
   launchURL: https://mirakurun.ggrel.net
+  iconURL: https://raw.githubusercontent.com/Chinachu/Mirakurun/de689eed6a55a4c605e653f5630915b3235888fb/src/ui/icon.svg
   access:
     groups: [admins, dtv]
   forwardAuth:
