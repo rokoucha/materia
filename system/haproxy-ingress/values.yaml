@@ -16,20 +16,20 @@ controller:
 
   # Restart pods alongside changes to the custom validation rules.
   podAnnotations: |
-    materia.ggrel.net/validation-rules-revision: "3"
+    materia.ggrel.net/validation-rules-revision: "4"
 
   extraArgs:
     - --custom-validation-rules=haproxy-controller/materia-annotations
 
   extraEnvs:
     - name: FORWARD_AUTH_URL
-      value: http://127.0.0.1:10080/outpost.goauthentik.io/auth/nginx
+      value: http://127.0.0.1:10080/forward-auth
     - name: FORWARD_AUTH_METHOD
       value: HEAD
     - name: FORWARD_AUTH_TIMEOUT_MS
       value: "12000"
     - name: FORWARD_AUTH_UPSTREAM_HEADERS
-      value: x-authentik-username,x-authentik-groups,x-authentik-entitlements,x-authentik-email,x-authentik-name,x-authentik-uid,x-authentik-jwt,x-authentik-meta-jwks,x-authentik-meta-outpost,x-authentik-meta-provider,x-authentik-meta-app,x-authentik-meta-version
+      value: x-auceritas-user,x-auceritas-groups
     - name: FORWARD_AUTH_CLIENT_HEADERS
       value: set-cookie
 
@@ -80,7 +80,7 @@ controller:
       timeout connect 3s
       timeout client 15s
       timeout server 10s
-      server outpost ak-outpost-authentik-embedded-outpost.authentik.svc.materia-cluster.ggrel.net:9000 init-addr last,libc,none
+      server auceritas service.auceritas.svc.materia-cluster.ggrel.net:8080 init-addr last,libc,none
 
   service:
     nodePorts:
