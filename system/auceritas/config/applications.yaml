@@ -64,3 +64,27 @@ spec:
         groups: [sophie-standard]
       - name: sophie:admin
         groups: [sophie-standard]
+---
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: mahiron
+spec:
+  displayName: Mahiron
+  launchURL: https://mahiron.ggrel.net
+  access:
+    groups: [admins, dtv]
+  forwardAuth:
+    host: mahiron.ggrel.net
+---
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: mirakurun
+spec:
+  displayName: Mirakurun
+  launchURL: https://mirakurun.ggrel.net
+  access:
+    groups: [admins, dtv]
+  forwardAuth:
+    host: mirakurun.ggrel.net
