@@ -15,6 +15,7 @@ resources:
   - ./resources/monitor.yaml
   - ./resources/namespace.yaml
   - ./resources/projects/applications.yaml
+  - ./resources/projects/auceritas-agents.yaml
   - ./resources/projects/default.yaml
   - ./resources/projects/root.yaml
   - ./resources/projects/system.yaml

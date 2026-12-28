@@ -23,7 +23,7 @@ spec:
         - name: ghcr-credentials
       containers:
         - name: auceritas
-          image: ghcr.io/rokoucha/auceritas:20261228.010243
+          image: ghcr.io/rokoucha/auceritas:20261228.130033
           env:
             - name: AUCERITAS_ISSUER
               value: https://i.rokoucha.net
