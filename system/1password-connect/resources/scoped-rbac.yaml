@@ -596,6 +596,7 @@ rules:
   - secrets
   resourceNames:
   - auceritas
+  - auceritas-mackerel
   verbs:
   - update
   - patch
@@ -624,6 +625,7 @@ rules:
   - onepassworditems/finalizers
   resourceNames:
   - auceritas
+  - auceritas-mackerel
   verbs:
   - update
   - patch
