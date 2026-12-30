@@ -1,0 +1,22 @@
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: mackerel
+spec:
+  displayName: Mackerel
+  # MackerelのSP起点はグループ名の手入力が要るので、こちらから始める
+  launchURL: https://i.rokoucha.net/saml/mackerel/start
+  access: { groups: [mackerel] }
+  saml:
+    entityID: https://mackerel.io/saml/metadata.xml
+    acsURL: https://mackerel.io/saml/acs
+    # 合わない人は組織から外されるので、値を変える時はMackerelの属性マッピングと照らす
+    attributes:
+      - { name: MackerelRole, value: attributes.mackerelRole }
+      - { name: "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", value: email }
+    signingKeyRef: { name: auceritas-mackerel }
+  scim:
+    baseURL: https://scim.mackerelio.com/scim/v2
+    tokenRef: { name: auceritas-mackerel, key: token }
+    # 差分はApplicationの条件 Synced に出る。dryRun、update、full の順に上げる
+    mode: dryRun

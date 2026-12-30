@@ -3,57 +3,6 @@
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
-  name: users.auceritas.rokoucha.net
-spec:
-  group: auceritas.rokoucha.net
-  scope: Namespaced
-  names:
-    kind: User
-    listKind: UserList
-    plural: users
-    singular: user
-  versions:
-    - name: v1alpha1
-      served: true
-      storage: true
-      subresources:
-        status: {}
-      additionalPrinterColumns:
-        - { name: Ready, type: string, jsonPath: '.status.conditions[?(@.type=="Ready")].status' }
-        - { name: Subject, type: string, jsonPath: .spec.subject }
-        - { name: Disabled, type: string, jsonPath: .spec.disabled }
-        - { name: Message, type: string, priority: 1, jsonPath: '.status.conditions[?(@.type=="Ready")].message' }
-      schema:
-        openAPIV3Schema:
-          type: object
-          x-kubernetes-preserve-unknown-fields: true
-          properties:
-            spec:
-              type: object
-              x-kubernetes-preserve-unknown-fields: true
-            status:
-              type: object
-              properties:
-                subject:
-                  type: string
-                conditions:
-                  type: array
-                  x-kubernetes-list-type: map
-                  x-kubernetes-list-map-keys: [type]
-                  items:
-                    type: object
-                    required: [type, status, reason, message, lastTransitionTime]
-                    properties:
-                      type: { type: string }
-                      status: { type: string }
-                      reason: { type: string }
-                      message: { type: string }
-                      lastTransitionTime: { type: string, format: date-time }
-                      observedGeneration: { type: integer, format: int64 }
----
-apiVersion: apiextensions.k8s.io/v1
-kind: CustomResourceDefinition
-metadata:
   name: agents.auceritas.rokoucha.net
 spec:
   group: auceritas.rokoucha.net
