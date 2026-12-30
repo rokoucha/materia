@@ -29,3 +29,29 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: auceritas
+---
+# Applicationは、それぞれのアプリのnamespaceに置く
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: auceritas-applications
+rules:
+  - apiGroups: [auceritas.rokoucha.net]
+    resources: [applications]
+    verbs: [get, list, watch]
+  - apiGroups: [auceritas.rokoucha.net]
+    resources: [applications/status]
+    verbs: [update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: auceritas-applications
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: auceritas-applications
+subjects:
+  - kind: ServiceAccount
+    name: auceritas
+    namespace: auceritas
