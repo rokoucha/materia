@@ -17,9 +17,9 @@ main を plan し、そのまま apply する。途中に承認はない。
 
 ## 画面
 
-<https://burrito.ggrel.net> に authentik で入る。入れるユーザーは `system/authentik/blueprints/burrito.yaml` で決める。
-ログインは期限切れにならないので、ユーザーを外したら `burrito-server` を再起動する。client secret を替えたら、authentik の管理画面で
-blueprint `materia-burrito` を適用し直す。
+<https://burrito.ggrel.net> に auceritas で入る。入れるユーザーは `system/auceritas/config/burrito.yaml` の `access` で決める。
+ログインは期限切れにならないので、ユーザーを外したら `burrito-server` を再起動する。client secret を替えた時も、
+`auceritas` と `burrito-system` の Secret `burrito-oidc` が両方変わってから再起動する。
 
 画面の Sync で plan をやり直せる。plan の後に apply もする。画面を使えないときは次を使う。
 
@@ -34,7 +34,7 @@ kubectl -n burrito-<スタック> annotate terraformlayer <スタック> api.ter
 | 項目 | フィールド |
 | --- | --- |
 | `burrito-datastore` | `AWS_ROLE_ARN` |
-| `burrito-oidc` | `BURRITO_SERVER_OIDC_CLIENTSECRET`（authentik も同じ項目を読む） |
+| `burrito-oidc` | `BURRITO_SERVER_OIDC_CLIENTSECRET`（auceritas と authentik も同じ項目を読む） |
 | `burrito-webhook` | `WEBHOOK_SECRET`（GitHub の webhook と同じ値） |
 | `burrito-aws` | `AWS_ROLE_ARN` |
 | `burrito-cloudflare` | `AWS_ROLE_ARN`、`CLOUDFLARE_API_TOKEN` |

@@ -18,10 +18,10 @@ config:
     server:
       basicAuth:
         enabled: false
-      # client と、入れるユーザーは system/authentik/blueprints/burrito.yaml
+      # client と、入れるユーザーは system/auceritas/config/burrito.yaml
       oidc:
         enabled: true
-        issuerUrl: https://auth.ggrel.net/application/o/burrito/
+        issuerUrl: https://i.rokoucha.net
         clientId: burrito
         redirectUrl: https://burrito.ggrel.net/auth/callback
       # v0.16.0 は設定を読む前に session を作るので効かず、Secure も期限も付かない。HTTP では HSTS が送らせない
