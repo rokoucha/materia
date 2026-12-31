@@ -96,7 +96,6 @@ envValueFrom:
 
 envFromSecrets:
   - name: flow-reader
-  - name: grafana-secrets
 
 envFromConfigMaps:
   - name: config

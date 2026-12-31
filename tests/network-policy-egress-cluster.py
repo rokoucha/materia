@@ -199,7 +199,7 @@ try:
                     connect(ns, source, endpoint, True)
                 connect(ns, source, 'https://example.com/', False)
             else:
-                connect(ns, source, 'https://auth.ggrel.net/application/o/miniflux/.well-known/openid-configuration', True)
+                connect(ns, source, 'https://i.rokoucha.net/.well-known/openid-configuration', True)
                 connect(ns, source, 'https://example.com/', app == 'miniflux')
         print(app, 'passed;', checks, 'checks so far', flush=True)
     print('PASS:', checks, 'checks including IPv4/IPv6, wrong peers/ports, external DNS and OIDC/API paths', flush=True)
