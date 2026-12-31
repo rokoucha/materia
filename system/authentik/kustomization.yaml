@@ -1,9 +1,0 @@
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-
-namespace: authentik
-
-# 中身を先に消す。Operatorの後始末が終わってから、namespaceと権限を消す。
-resources:
-  - ./resources/namespace.yaml
-  - ./resources/persistent-volume.yaml

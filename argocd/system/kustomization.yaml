@@ -11,7 +11,6 @@ resources:
   - ./argocd.yaml
   - ./auceritas.yaml
   - ./auceritas-agents.yaml
-  - ./authentik.yaml
   - ./burrito.yaml
   - ./cert-manager.yaml
   - ./cilium.yaml
