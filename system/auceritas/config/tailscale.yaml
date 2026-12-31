@@ -1,0 +1,16 @@
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: tailscale
+spec:
+  displayName: Tailscale
+  launchURL: https://login.tailscale.com/admin
+  access: { groups: [admins, tailscale] }
+  oidc:
+    clients:
+      - clientID: tailscale
+        clientType: confidential
+        clientSecretRef: { name: auceritas-tailscale, key: clientSecret }
+        redirectURIs: [https://login.tailscale.com/a/oauth_response]
+        # TailscaleがPKCEを使うかは、資料に書かれていない
+        pkce: optional

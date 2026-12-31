@@ -20,3 +20,4 @@ resources:
   - ./config/burrito.yaml
   - ./config/cloudflare.yaml
   - ./config/mackerel.yaml
+  - ./config/tailscale.yaml
