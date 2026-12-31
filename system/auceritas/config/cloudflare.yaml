@@ -1,0 +1,36 @@
+# Cloudflare Accessの後ろのアプリは、viaで足す。使える人のIDトークンのappsに名前が入り、
+# Access側は、appsにその名前があることだけを条件にする。
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: cloudflare
+spec:
+  displayName: Cloudflare Access
+  access: { viaApplications: true }
+  oidc:
+    clients:
+      - clientID: cloudflare
+        clientType: confidential
+        clientSecretRef: { name: auceritas-cloudflare, key: clientSecret }
+        redirectURIs: [https://rokoucha.cloudflareaccess.com/cdn-cgi/access/callback]
+        pkce: required
+---
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: alterius
+spec:
+  displayName: Alterius
+  launchURL: https://a.8c7042.org
+  access: { groups: [admins] }
+  via: cloudflare
+---
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: publicus
+spec:
+  displayName: Publicus
+  launchURL: https://p.rokoucha.net/admin/
+  access: { groups: [admins] }
+  via: cloudflare
