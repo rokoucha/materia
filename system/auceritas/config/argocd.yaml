@@ -1,0 +1,24 @@
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+spec:
+  displayName: Argo CD
+  launchURL: https://argocd.materia.ggrel.net
+  iconURL: https://argocd.materia.ggrel.net/assets/favicon/favicon-32x32.png
+  access:
+    groups: [admins]
+  oidc:
+    clients:
+      - clientID: argocd
+        clientType: confidential
+        clientSecretRef: { name: argocd-oidc, key: clientSecret }
+        pkce: required
+        refreshToken: true
+        redirectURIs: [https://argocd.materia.ggrel.net/auth/callback]
+      # argocd login --sso
+      - clientID: argocd-cli
+        clientType: public
+        pkce: required
+        refreshToken: true
+        redirectURIs: [http://localhost:8085/auth/callback]
