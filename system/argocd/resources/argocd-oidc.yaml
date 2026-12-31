@@ -1,0 +1,12 @@
+# auceritasのクライアントシークレット（clientSecret）。auceritas と同じ項目を使う
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+
+metadata:
+  name: argocd-oidc
+  labels:
+    # argocd-cm から $argocd-oidc:clientSecret で読むのに要る
+    app.kubernetes.io/part-of: argocd
+
+spec:
+  itemPath: vaults/materia-system/items/argocd-oidc
