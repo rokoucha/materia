@@ -1635,9 +1635,9 @@
           "interval": "1m"
         },
         {
-          "title": "Pod · CoreDNS / Authentik",
+          "title": "Pod · CoreDNS / auceritas",
           "type": "state-timeline",
-          "description": "宅内名と公開名を CoreDNS に問い合わせ、Authentik は内部 VIP 経由で TLS と HTTP を確認します。",
+          "description": "宅内名と公開名を CoreDNS に問い合わせ、auceritas は内部 VIP 経由で TLS と HTTP を確認します。",
           "datasource": {
             "type": "prometheus",
             "uid": "bdy6m43uy9ybkd"

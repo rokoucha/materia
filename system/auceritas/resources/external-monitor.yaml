@@ -2,13 +2,13 @@ apiVersion: mackerel.starry.blue/v1alpha1
 kind: ExternalMonitor
 
 metadata:
-  name: authentik
+  name: auceritas
 
 spec:
-  name: authentik
+  name: auceritas
   service: Ggrel
   dualstack: ipv4
-  url: https://auth.ggrel.net/-/health/ready/
+  url: https://i.rokoucha.net/healthz
   expectedStatusCode: 200
   maxCheckAttempts: 3
   responseTimeDuration: 3
@@ -22,13 +22,13 @@ apiVersion: mackerel.starry.blue/v1alpha1
 kind: ExternalMonitor
 
 metadata:
-  name: authentik-ipv6
+  name: auceritas-ipv6
 
 spec:
-  name: authentik IPv6
+  name: auceritas IPv6
   dualstack: ipv6
   service: Ggrel
-  url: https://auth.ggrel.net/-/health/ready/
+  url: https://i.rokoucha.net/healthz
   expectedStatusCode: 200
   maxCheckAttempts: 3
   responseTimeDuration: 3
@@ -42,12 +42,12 @@ apiVersion: mackerel.starry.blue/v1alpha1
 kind: ExternalMonitor
 
 metadata:
-  name: authentik-dns-a
+  name: auceritas-dns-a
 
 spec:
-  name: auth.ggrel.net DNS A
+  name: i.rokoucha.net DNS A
   service: Ggrel
-  url: https://cloudflare-dns.com/dns-query?name=auth.ggrel.net&type=A
+  url: https://cloudflare-dns.com/dns-query?name=i.rokoucha.net&type=A
   headers:
     - name: Accept
       value: application/dns-json
@@ -63,12 +63,12 @@ apiVersion: mackerel.starry.blue/v1alpha1
 kind: ExternalMonitor
 
 metadata:
-  name: authentik-dns-aaaa
+  name: auceritas-dns-aaaa
 
 spec:
-  name: auth.ggrel.net DNS AAAA
+  name: i.rokoucha.net DNS AAAA
   service: Ggrel
-  url: https://cloudflare-dns.com/dns-query?name=auth.ggrel.net&type=AAAA
+  url: https://cloudflare-dns.com/dns-query?name=i.rokoucha.net&type=AAAA
   headers:
     - name: Accept
       value: application/dns-json

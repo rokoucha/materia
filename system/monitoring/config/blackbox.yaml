@@ -6,15 +6,15 @@ modules:
       transport_protocol: udp
       preferred_ip_protocol: ip4
       ip_protocol_fallback: false
-      query_name: auth.ggrel.net
+      query_name: i.rokoucha.net
       query_type: A
       valid_rcodes:
         - NOERROR
       validate_answer_rrs:
         fail_if_none_matches_regexp:
-          - 'auth\.ggrel\.net\.\s+\d+\s+IN\s+A\s+172\.16\.3\.11$'
+          - 'i\.rokoucha\.net\.\s+\d+\s+IN\s+A\s+172\.16\.3\.11$'
         fail_if_not_matches_regexp:
-          - 'auth\.ggrel\.net\.\s+\d+\s+IN\s+A\s+172\.16\.3\.11$'
+          - 'i\.rokoucha\.net\.\s+\d+\s+IN\s+A\s+172\.16\.3\.11$'
   dns_public_a:
     prober: dns
     timeout: 5s
@@ -44,6 +44,6 @@ modules:
       valid_status_codes:
         - 200
       headers:
-        Host: auth.ggrel.net
+        Host: i.rokoucha.net
       tls_config:
-        server_name: auth.ggrel.net
+        server_name: i.rokoucha.net
