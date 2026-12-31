@@ -17,8 +17,6 @@ auth_oidc:
     user: admins
   features:
     automatic_user_linking: false
-    # 結び直しが終わるまで、仮のユーザーに人物を作らない。
-    automatic_person_creation: false
     # auceritasはgroupsをprofileで渡し、groupsスコープは受け付けない。
     include_groups_scope: false
     default_redirect: true

@@ -12,12 +12,6 @@
     "namespace": "argocd"
   },
   {
-    "apiVersion": "postgresql.cnpg.io/v1",
-    "kind": "Cluster",
-    "name": "postgresql",
-    "namespace": "authentik"
-  },
-  {
     "apiVersion": "apps/v1",
     "kind": "StatefulSet",
     "name": "elastic-operator",

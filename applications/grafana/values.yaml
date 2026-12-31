@@ -141,16 +141,6 @@ dashboardProviders:
         updateIntervalSeconds: 30
         options:
           path: /var/lib/grafana/dashboards/argo-cd
-      - name: authentik
-        orgId: 1
-        folder: Authentik
-        folderUid: svc-authentik
-        type: file
-        disableDeletion: true
-        allowUiUpdates: false
-        updateIntervalSeconds: 30
-        options:
-          path: /var/lib/grafana/dashboards/authentik
       - name: cilium
         orgId: 1
         folder: Cilium
@@ -216,7 +206,6 @@ dashboardsConfigMaps:
   network-flows: network-flows-dashboard
   apc-rs-550va: dashboards-apc-rs-550va
   argo-cd: dashboards-argo-cd
-  authentik: dashboards-authentik
   cilium: dashboards-cilium
   mahiron: dashboards-mahiron
   materia-cluster: dashboards-materia-cluster

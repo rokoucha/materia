@@ -18,7 +18,7 @@ spec:
       matchExpressions:
         - key: kubernetes.io/metadata.name
           operator: In
-          values: [authentik, mastodon, miniflux, network-flows, sophie]
+          values: [mastodon, miniflux, network-flows, sophie]
     objectSelector:
       matchLabels:
         app.kubernetes.io/managed-by: cloudnative-pg

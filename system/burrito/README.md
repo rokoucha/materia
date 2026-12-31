@@ -34,7 +34,7 @@ kubectl -n burrito-<スタック> annotate terraformlayer <スタック> api.ter
 | 項目 | フィールド |
 | --- | --- |
 | `burrito-datastore` | `AWS_ROLE_ARN` |
-| `burrito-oidc` | `BURRITO_SERVER_OIDC_CLIENTSECRET`（auceritas と authentik も同じ項目を読む） |
+| `burrito-oidc` | `BURRITO_SERVER_OIDC_CLIENTSECRET`（auceritas も同じ項目を読む） |
 | `burrito-webhook` | `WEBHOOK_SECRET`（GitHub の webhook と同じ値） |
 | `burrito-aws` | `AWS_ROLE_ARN` |
 | `burrito-cloudflare` | `AWS_ROLE_ARN`、`CLOUDFLARE_API_TOKEN` |

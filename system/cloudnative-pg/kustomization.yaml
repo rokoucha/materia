@@ -72,4 +72,4 @@ patches:
           - name: manager
             env:
             - name: WATCH_NAMESPACE
-              value: authentik,mastodon,miniflux,network-flows,sophie
+              value: mastodon,miniflux,network-flows,sophie
