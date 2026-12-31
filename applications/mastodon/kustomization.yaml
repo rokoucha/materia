@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: mastodon
 
 resources:
+  - ./resources/auceritas.yaml
   - ./resources/backend-streaming.yaml
   - ./resources/service-account-no-api.yaml
   - ./resources/cronjob-media-remove.yaml

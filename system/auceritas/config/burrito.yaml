@@ -1,0 +1,18 @@
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: burrito
+spec:
+  displayName: Burrito
+  launchURL: https://burrito.ggrel.net
+  iconURL: https://burrito.ggrel.net/favicon.svg
+  access:
+    groups: [admins]
+  oidc:
+    clients:
+      - clientID: burrito
+        clientType: confidential
+        clientSecretRef: { name: burrito-oidc, key: BURRITO_SERVER_OIDC_CLIENTSECRET }
+        redirectURIs: [https://burrito.ggrel.net/auth/callback]
+        # v0.16.0 は PKCE を使わない
+        pkce: optional

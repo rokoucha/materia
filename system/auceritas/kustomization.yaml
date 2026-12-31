@@ -17,4 +17,5 @@ resources:
   - ./resources/network-policy.yaml
   - ./resources/monitor.yaml
   - ./config/agents.yaml
+  - ./config/burrito.yaml
   - ./config/mackerel.yaml

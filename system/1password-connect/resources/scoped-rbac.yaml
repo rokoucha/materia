@@ -597,6 +597,7 @@ rules:
   resourceNames:
   - auceritas
   - auceritas-mackerel
+  - burrito-oidc
   verbs:
   - update
   - patch
@@ -626,6 +627,7 @@ rules:
   resourceNames:
   - auceritas
   - auceritas-mackerel
+  - burrito-oidc
   verbs:
   - update
   - patch
