@@ -51,6 +51,9 @@ spec:
             limits:
               memory: 1536Mi
           env:
+            # mastodon-secrets に残る authentik 用の値を auceritas に送らない
+            - name: OIDC_CLIENT_SECRET
+              value: ""
             - name: TRUSTED_PROXY_IP
               valueFrom:
                 configMapKeyRef:

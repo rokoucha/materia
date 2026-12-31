@@ -33,8 +33,6 @@ spec:
           envFrom:
             - configMapRef:
                 name: config
-            - secretRef:
-                name: miniflux-secrets
           env:
             - name: DATABASE_URL
               valueFrom:
