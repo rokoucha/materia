@@ -19,4 +19,4 @@ spec:
     baseURL: https://scim.mackerelio.com/scim/v2
     tokenRef: { name: auceritas-mackerel, key: token }
     # 差分はApplicationの条件 Synced に出る。dryRun、update、full の順に上げる
-    mode: dryRun
+    mode: update
