@@ -10,13 +10,17 @@ homeassistant:
 
 auth_oidc:
   client_id: home-assistant
-  discovery_url: https://auth.ggrel.net/application/o/home-assistant/.well-known/openid-configuration
-  display_name: Authentik
+  discovery_url: https://i.rokoucha.net/.well-known/openid-configuration
+  display_name: Auceritas
   roles:
-    admin: authentik Admins
-    user: authentik Admins
+    admin: admins
+    user: admins
   features:
     automatic_user_linking: false
+    # 結び直しが終わるまで、仮のユーザーに人物を作らない。
+    automatic_person_creation: false
+    # auceritasはgroupsをprofileで渡し、groupsスコープは受け付けない。
+    include_groups_scope: false
     default_redirect: true
 
 recorder:

@@ -69,3 +69,33 @@ if not marker.exists() or marker.read_text().strip() != digest:
         component.mkdir(parents=True)
         package.extractall(component)
     marker.write_text(digest + "\n")
+
+# IdPを替えた後、新しいログインの sub を元のユーザーの認証情報に移し、仮のユーザーを消す。
+# 認証情報のIDは変えないので、アプリなどの接続は残る。失敗しても Home Assistant は起動させる。
+relink = config / ".storage/materia-oidc-relink"
+if relink.exists():
+    try:
+        ids = json.loads(relink.read_text())
+        auth = config / ".storage/auth"
+        store = json.loads(auth.read_text())
+        data = store["data"]
+        people = json.loads((config / ".storage/person").read_text())["data"]["items"]
+        linked = {person.get("user_id") for person in people}
+        # 仮のユーザーには人物を作らないので、逆に指定した時はここで止まる。
+        if ids["keep"] not in linked or ids["drop"] in linked:
+            raise ValueError("keep must have a person, and drop must not")
+        [keep], [drop] = ([c for c in data["credentials"] if c["user_id"] == ids[key] and c["auth_provider_type"] == "auth_oidc"]
+                          for key in ("keep", "drop"))
+        shutil.copy2(auth, config / ".storage/auth.before-relink")
+        keep["data"]["sub"] = drop["data"]["sub"]
+        data["users"] = [u for u in data["users"] if u["id"] != ids["drop"]]
+        for key in ("credentials", "refresh_tokens"):
+            data[key] = [x for x in data[key] if x["user_id"] != ids["drop"]]
+        tmp = auth.with_suffix(".tmp")
+        tmp.touch(0o600)
+        tmp.write_text(json.dumps(store))
+        tmp.replace(auth)
+        print("Relinked the OIDC credential")
+    except Exception as error:
+        print(f"Skipped relinking: {error!r}")
+    relink.unlink()

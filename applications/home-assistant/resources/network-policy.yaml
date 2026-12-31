@@ -69,6 +69,8 @@ spec:
             - port: "8443"
               protocol: TCP
     - toFQDNs:
+        - matchName: i.rokoucha.net
+        # 戻せるように、Authentikをやめるまで残す。
         - matchName: auth.ggrel.net
         - matchName: api.switch-bot.com
         - matchName: github.com
