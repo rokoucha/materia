@@ -1,0 +1,16 @@
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: grafana
+spec:
+  displayName: Grafana
+  launchURL: https://monitor.ggrel.net
+  iconURL: https://monitor.ggrel.net/public/img/grafana_icon.svg
+  access:
+    groups: [admins]
+  oidc:
+    clients:
+      - clientID: grafana
+        clientType: public
+        redirectURIs: [https://monitor.ggrel.net/login/generic_oauth]
+        pkce: required

@@ -12,6 +12,7 @@ helmCharts:
     valuesFile: ./values.yaml
 
 resources:
+  - ./resources/auceritas.yaml
   - ./resources/grafana-secrets.yaml
   - ./resources/renderer-token.yaml
   - ./resources/flow-reader.yaml
