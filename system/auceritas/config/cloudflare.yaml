@@ -21,7 +21,6 @@ metadata:
   name: alterius
 spec:
   displayName: Alterius
-  launchURL: https://a.8c7042.org
   access: { groups: [admins] }
   via: cloudflare
 ---
