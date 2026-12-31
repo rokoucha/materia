@@ -18,7 +18,6 @@ JSONはGrafanaネイティブ形式。既存UIDを維持し、Gitを正として
 
 - [APC RS 550VA](https://monitor.ggrel.net/d/materia-apc-rs-550va)
 - [Argo CD](https://monitor.ggrel.net/d/materia-argo-cd)
-- [Authentik](https://monitor.ggrel.net/d/materia-authentik)
 - [Cilium](https://monitor.ggrel.net/d/materia-cilium)
 - [Mahiron](https://monitor.ggrel.net/d/materia-mahiron)
 - [Materia Cluster](https://monitor.ggrel.net/d/materia-materia-cluster)
@@ -53,7 +52,7 @@ Grafana は Prometheus のヒストグラムバケットを合算して p95 を�
 - `service.name`は実際の`job`へ、ドット区切りの指標・属性はPrometheusの名前へ対応。p95はヒストグラムから計算する。
 - kube-state-metricsのワークロードには`exported_namespace` / `exported_pod`を使う。OTelのPod CPU/メモリは取得できる`job`単位で表示する。
 - ノード・ルーターのCPU、メモリ、負荷、ファイルシステムはnode-exporterで代替。Mahironのコンテナ指標はOTelで代替する。
-- Authentikのproxy duration、Mahironの一部専用カウンター・agent指標、Collectorの汎用processor dropped指標、Mackerelのアラート一覧は省略。各画面のTelemetry Coverageに記載。
+- Mahironの一部専用カウンター・agent指標、Collectorの汎用processor dropped指標、Mackerelのアラート一覧は省略。各画面のTelemetry Coverageに記載。
 - イベント未発生などで系列が作られていない指標はNo dataになる。ゼロと収集停止を一律に同一視しない。
 - 比較用quantile、疎通タイムライン、期間成功率、exporterキュー使用率、同時間帯のログを追加。
 

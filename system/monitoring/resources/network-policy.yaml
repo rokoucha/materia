@@ -390,15 +390,6 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: authentik
-            k8s:app.kubernetes.io/instance: authentik
-            k8s:app.kubernetes.io/name: authentik
-      toPorts:
-        - ports:
-            - port: "9300"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: auceritas
             k8s:app: auceritas
       toPorts:

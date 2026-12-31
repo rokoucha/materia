@@ -44,25 +44,6 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: authentik
-            k8s:app.kubernetes.io/component: server
-            k8s:app.kubernetes.io/instance: authentik
-            k8s:app.kubernetes.io/name: authentik
-      toPorts:
-        - ports:
-            - port: "9000"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: authentik
-            k8s:app.kubernetes.io/component: server
-            k8s:app.kubernetes.io/name: authentik
-      toPorts:
-        - ports:
-            - port: "9000"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: burrito-system
             k8s:app.kubernetes.io/name: burrito-webhook
       toPorts:
@@ -210,16 +191,6 @@ spec:
       toPorts:
         - ports:
             - port: "3000"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: authentik
-            k8s:app.kubernetes.io/name: authentik
-            k8s:app.kubernetes.io/instance: authentik
-            k8s:app.kubernetes.io/component: server
-      toPorts:
-        - ports:
-            - port: "9000"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2

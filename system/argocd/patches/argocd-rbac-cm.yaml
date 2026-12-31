@@ -10,8 +10,6 @@ metadata:
 data:
   policy.csv: |
     g, admins, role:admin
-    g, authentik Admins, role:admin
-    g, authentik Read-only, role:readonly
     p, role:mcp-readonly, applications, get, */*, allow
     p, role:mcp-readonly, applications, sync, */*, deny
     p, role:mcp-readonly, applications, action/*, */*, deny

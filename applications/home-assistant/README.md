@@ -14,9 +14,7 @@ Home Assistant Containerを単一Podで実行する。`hostNetwork`、USB、Blue
 
 `configuration.yaml`と初期化コードはConfigMapで管理する。UIの連携・認証情報・自動化はPVCへ保存する。HTTP設定はHome Assistant 2026.8以降のUI管理ストアを初回のみ初期化し、その後は「設定 → システム → ネットワーク」で変更する。Ingress以外のPodはNetworkPolicyで遮断するため、信頼するプロキシのPod CIDRだけではアクセス権を与えない。
 
-OIDCは[コミュニティ製連携](https://github.com/christiaangoossens/hass-oidc-auth)を使用する。`initialize.py`のバージョンとSHA-256を同時に更新する。配置済みの同一バージョンは再取得しない。ユーザー名による既存アカウントの自動リンクは無効にする。auceritasへの登録は`resources/auceritas.yaml`で管理する。Authentikの設定は、戻せるように残している。
-
-IdPを替えると利用者の識別子が変わり、次のログインで仮のユーザーができる。元と仮のユーザーIDを`/config/.storage/materia-oidc-relink`に`{"keep": "元", "drop": "仮"}`と書いて`kubectl -n home-assistant rollout restart deployment/deployment`を実行すると、`initialize.py`が元のユーザーに結び直し、仮のユーザーを消す。直前の認証情報は`.storage/auth.before-relink`に残るので、確認後に消す。結び直した後にAuthentikへ戻す時は、`configuration.yaml`の`discovery_url`と`roles`だけを戻し、`automatic_person_creation: false`と`initialize.py`は残したまま、同じ手順でもう一度結び直す。
+OIDCは[コミュニティ製連携](https://github.com/christiaangoossens/hass-oidc-auth)を使用する。`initialize.py`のバージョンとSHA-256を同時に更新する。配置済みの同一バージョンは再取得しない。ユーザー名による既存アカウントの自動リンクは無効にする。auceritasへの登録は`resources/auceritas.yaml`で管理する。
 
 Home Assistantの更新はイメージタグを両コンテナで揃え、事前にバックアップを作成してから実施する。ConfigMap変更時はArgo CDがPodを再作成する。単一ライターのSQLiteとRWOボリュームのためDeploymentは`Recreate`にする。
 

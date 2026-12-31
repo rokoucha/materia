@@ -2,7 +2,7 @@ import subprocess
 cases=[]
 for ns,sa in [('elastic-system','elastic-operator'),('redis-operator','redis-operator')]:
  for verb,res,target,want in [('get','secrets','mastodon',True),('list','secrets','mastodon',True),('get','secrets','argocd',False),('list','pods','sophie',False),('update','statefulsets.apps','mastodon',True),('get','leases.coordination.k8s.io',ns,True),('patch','namespaces',None,False)]:cases.append((ns,sa,verb,res,target,want))
-for target in ['authentik','mastodon','miniflux','sophie']:
+for target in ['mastodon','miniflux','sophie']:
  for verb,res in [('list','secrets'),('create','pods/exec'),('create','roles.rbac.authorization.k8s.io'),('update','clusters/status.postgresql.cnpg.io')]:
   cases.append(('cnpg-system','cnpg-manager',verb,res,target,True))
 for verb,res,target,want in [('get','secrets','argocd',False),('list','secrets','monitoring',False),('create','pods','cnpg-system',False),('create','roles.rbac.authorization.k8s.io','argocd',False),('get','secrets','cnpg-system',True),('update','leases.coordination.k8s.io','cnpg-system',True),('list','nodes',None,True),('patch','namespaces',None,False)]:

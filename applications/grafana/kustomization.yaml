@@ -33,9 +33,6 @@ configMapGenerator:
     files:
       - dashboards/argo-cd.json
       - dashboards/existing/redis-argo-cd.json
-  - name: dashboards-authentik
-    files:
-      - dashboards/authentik.json
   - name: dashboards-cilium
     files:
       - dashboards/cilium.json
