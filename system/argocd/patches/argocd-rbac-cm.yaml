@@ -9,6 +9,7 @@ metadata:
 
 data:
   policy.csv: |
+    g, admins, role:admin
     g, authentik Admins, role:admin
     g, authentik Read-only, role:readonly
     p, role:mcp-readonly, applications, get, */*, allow
