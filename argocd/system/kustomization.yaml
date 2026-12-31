@@ -10,7 +10,6 @@ resources:
   - ./1password-applications.yaml
   - ./argocd.yaml
   - ./auceritas.yaml
-  - ./auceritas-agents.yaml
   - ./burrito.yaml
   - ./cert-manager.yaml
   - ./cilium.yaml
