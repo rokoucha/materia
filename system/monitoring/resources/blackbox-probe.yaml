@@ -157,10 +157,10 @@ spec:
         module:
           - http_health_ready
         target:
-          - https://172.16.3.11/-/health/ready/
+          - https://172.16.3.11/healthz
       relabelings:
         - targetLabel: check
-          replacement: authentik-https
+          replacement: auceritas-https
         - targetLabel: scope
           replacement: pod
         - targetLabel: protocol
