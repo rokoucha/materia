@@ -17,7 +17,6 @@ resources:
   - ./resources/network-policy.yaml
   - ./resources/monitor.yaml
   - ./resources/external-monitor.yaml
-  - ./config/agents.yaml
   - ./config/argocd.yaml
   - ./config/burrito.yaml
   - ./config/cloudflare.yaml
