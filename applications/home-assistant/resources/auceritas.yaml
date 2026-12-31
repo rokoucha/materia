@@ -1,0 +1,16 @@
+apiVersion: auceritas.rokoucha.net/v1alpha1
+kind: Application
+metadata:
+  name: home-assistant
+spec:
+  displayName: Home Assistant
+  launchURL: https://h.rokoucha.net
+  iconURL: https://h.rokoucha.net/static/icons/favicon-192x192.png
+  access:
+    groups: [admins]
+  oidc:
+    clients:
+      - clientID: home-assistant
+        clientType: public
+        redirectURIs: [https://h.rokoucha.net/auth/oidc/callback]
+        pkce: required

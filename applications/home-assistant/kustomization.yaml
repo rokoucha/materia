@@ -8,6 +8,7 @@ resources:
   - resources/ingress.yaml
   - resources/tls.yaml
   - resources/network-policy.yaml
+  - resources/auceritas.yaml
 configMapGenerator:
   - name: config
     files:
