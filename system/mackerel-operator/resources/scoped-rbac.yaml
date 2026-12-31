@@ -59,6 +59,62 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: mackerel-operator-monitors
+  namespace: auceritas
+rules:
+- apiGroups:
+  - mackerel.starry.blue
+  resources:
+  - externalmonitors
+  resourceNames:
+  - auceritas
+  - auceritas-dns-a
+  - auceritas-dns-aaaa
+  - auceritas-ipv6
+  verbs:
+  - patch
+- apiGroups:
+  - mackerel.starry.blue
+  resources:
+  - externalmonitors/finalizers
+  resourceNames:
+  - auceritas
+  - auceritas-dns-a
+  - auceritas-dns-aaaa
+  - auceritas-ipv6
+  verbs:
+  - update
+- apiGroups:
+  - mackerel.starry.blue
+  resources:
+  - externalmonitors/status
+  resourceNames:
+  - auceritas
+  - auceritas-dns-a
+  - auceritas-dns-aaaa
+  - auceritas-ipv6
+  verbs:
+  - get
+  - patch
+  - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mackerel-operator-monitors
+  namespace: auceritas
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: mackerel-operator-monitors
+subjects:
+- kind: ServiceAccount
+  name: mackerel-operator
+  namespace: mackerel-operator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mackerel-operator-monitors
   namespace: authentik
 rules:
 - apiGroups:
