@@ -11,9 +11,11 @@ data:
   url: https://argocd.materia.ggrel.net
   accounts.mcp-bot: apiKey
   oidc.config: |
-    name: authentik
-    issuer: https://auth.ggrel.net/application/o/argo-cd/
-    clientID: 48oKkchh0jq5I1GccvwDtrFcUANjtu8MqnTFmH4O
+    name: Auceritas
+    issuer: https://i.rokoucha.net
+    clientID: argocd
+    clientSecret: $argocd-oidc:clientSecret
+    cliClientID: argocd-cli
     enablePKCEAuthentication: true
     requestedScopes:
       - openid
