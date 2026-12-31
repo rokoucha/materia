@@ -18,4 +18,5 @@ resources:
   - ./resources/monitor.yaml
   - ./config/agents.yaml
   - ./config/burrito.yaml
+  - ./config/cloudflare.yaml
   - ./config/mackerel.yaml

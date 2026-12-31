@@ -596,6 +596,7 @@ rules:
   - secrets
   resourceNames:
   - auceritas
+  - auceritas-cloudflare
   - auceritas-mackerel
   - burrito-oidc
   verbs:
@@ -626,6 +627,7 @@ rules:
   - onepassworditems/finalizers
   resourceNames:
   - auceritas
+  - auceritas-cloudflare
   - auceritas-mackerel
   - burrito-oidc
   verbs:
