@@ -17,4 +17,4 @@ spec:
               cpu: 200m
               memory: 640Mi
             limits:
-              memory: 1Gi
+              memory: 2Gi
